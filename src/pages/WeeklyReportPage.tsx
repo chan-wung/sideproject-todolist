@@ -5,7 +5,7 @@ import { usePersistentState } from '../hooks/usePersistentState';
 import PeriodNav from '../components/PeriodNav';
 import PageHead from '../components/PageHead';
 import { formatReportDate, startOfWeek, todayStr } from '../utils/date';
-import { buildWeeklyReport, shiftWeek } from '../utils/weeklyReport';
+import { buildWeeklyReport, mergeMissingBlocks, missingReportBlocks, shiftWeek } from '../utils/weeklyReport';
 
 interface Props {
   todos: Todo[];
@@ -40,6 +40,13 @@ export default function WeeklyReportPage({ todos, completionLog, onCopy, drafts,
   const edited = drafts[weekStart] ?? null;
   const text = edited ?? report.text;
   const isBlank = text.trim() === '';
+
+  // 직접 고친 글에는 그 뒤에 완료한 항목이 자동으로 들어가지 않는다. 제목 줄이 없는 덩어리를 찾아 알려 준다.
+  const missing = useMemo(
+    () => (edited === null ? null : missingReportBlocks(report, edited)),
+    [report, edited],
+  );
+  const missingBlocks = missing ? [...missing.dateLines, ...missing.projectLines] : [];
   const year = weekStart.slice(0, 4);
 
   // 복사가 성공한 뒤에만, 복사를 누른 그 주를 보고 완료로 기록한다. 복사하는 동안 다시 누르거나 주를 옮겨도 영향 없다.
@@ -90,6 +97,26 @@ export default function WeeklyReportPage({ todos, completionLog, onCopy, drafts,
           {hasUnreportedLastWeek && (
             <aside className="weekly-report__reminder" role="status">
               지난주 보고할 내용이 아직 복사되지 않았습니다. 지난주로 이동해 내용을 확인하고 텍스트 복사를 눌러 주세요.
+            </aside>
+          )}
+
+          {missing && edited !== null && missingBlocks.length > 0 && (
+            <aside className="weekly-report__missing" role="status">
+              <p className="weekly-report__missing-txt">
+                직접 고친 글에 없는 완료 항목이 {missingBlocks.length}개 있습니다.
+              </p>
+              <ul className="weekly-report__missing-list">
+                {missingBlocks.map(block => (
+                  <li key={block} className="weekly-report__missing-item">{block.split('\n')[0]}</li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                className="btn btn--outline-gray weekly-report__missing-btn"
+                onClick={() => onSaveDraft(weekStart, mergeMissingBlocks(edited, missing), report.text)}
+              >
+                빠진 항목 넣기
+              </button>
             </aside>
           )}
 

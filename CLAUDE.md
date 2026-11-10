@@ -76,7 +76,7 @@ npm run build    # tsc -b + vite build (타입 체크 포함)
 - 접근성 규칙: 팝오버·더보기 메뉴는 `role="menu"`를 쓰지 않고 `aria-expanded` 버튼 + 일반 버튼 묶음이다(`useDismiss(..., { focusRef })`가 Esc로 닫을 때 포커스를 돌려주고 그 Esc가 바깥 `<dialog>`를 닫지 못하게 `preventDefault`한다). 모달 스크롤 잠금은 `useModalDialog`가 열린 모달 수로 관리한다. 날짜 선택기 날짜 칸은 `data-day`·`aria-label`(전체 날짜)·`aria-pressed`·`aria-current`를 달고 `PickerGrid`가 방향키 이동을 맡는다. 순서 이동은 끌기 외에 위/아래 버튼(할 일은 수동 정렬일 때 더보기 메뉴, 하위 항목은 항목 버튼, 메모는 더보기 메뉴)이 `onReorderTodos`/`onReorderSubtasks`/`moveItem`을 재사용한다. 새 입력칸에는 `label` 또는 `aria-label`을 달고(placeholder로 대신하지 않는다), 새 `<dialog>`에는 `useId`로 제목을 `aria-labelledby`로 연결한다
 - `이번주 마감` 필터(`isThisWeek`)는 월~일 기준(이번 주에 이미 지난 날 포함)이다
 - 주간보고는 하위 항목도 제목 아래에 `- 내용`으로 넣는다(연차는 제외, `하위 항목 포함` 체크박스 `todolist-pref-report-subtasks`로 끔). 같은 제목은 한 덩어리로 합치고 하위 항목은 겹치지 않게 모은다
-- 주간보고의 자동 생성 글은 **완료 상태로 남은 할 일 + 완료 이력**에서 그때그때 계산함(`buildWeeklyReport`). 사용자가 직접 고친 글은 주 시작일별로 따로 저장하며, `초기화`를 누르면 저장본을 지움. `텍스트 복사`한 주는 완료로 기록해 지난주 미보고 알림에 씀
+- 주간보고의 자동 생성 글은 **완료 상태로 남은 할 일 + 완료 이력**에서 그때그때 계산함(`buildWeeklyReport`). 사용자가 직접 고친 글은 주 시작일별로 따로 저장하며, `초기화`를 누르면 저장본을 지움. 고친 주에는 저장본만 보이므로, 자동 글에는 있고 저장본에 제목 줄이 없는 덩어리를 `missingReportBlocks`로 찾아 안내하고 `mergeMissingBlocks`(`빠진 항목 넣기`)로 끼워 넣는다(저장 형식은 그대로). `텍스트 복사`한 주는 완료로 기록해 지난주 미보고 알림에 씀
 
 ## 중복을 다시 만들지 않기
 같은 일을 하는 코드를 새로 쓰기 전에 아래를 먼저 씁니다.

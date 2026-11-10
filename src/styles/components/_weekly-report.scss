@@ -52,6 +52,31 @@
     line-height: 1.6;
   }
 
+  &__missing {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: rem(8);
+    padding: rem(12) rem(14);
+    color: var(--txt-color-base);
+    background: var(--color-main-5);
+    border: 1px solid var(--color-main-20);
+    border-radius: 8px;
+    @include font(13);
+    line-height: 1.6;
+  }
+
+  &__missing-list {
+    display: flex;
+    flex-direction: column;
+    gap: rem(2);
+  }
+
+  &__missing-item {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
   &__textarea {
     flex: 1 0 auto;
     width: 100%;

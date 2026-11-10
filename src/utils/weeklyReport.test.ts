@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildWeeklyReport, shiftWeek, hasUnreportedWeek } from './weeklyReport';
+import { buildWeeklyReport, shiftWeek, hasUnreportedWeek, missingReportBlocks, mergeMissingBlocks } from './weeklyReport';
 import type { Todo, CompletionLogEntry } from '../types/todo';
 
 // 테스트 데이터의 업체·시스템 이름은 모두 가상의 이름이다.
@@ -254,5 +254,55 @@ describe('hasUnreportedWeek', () => {
 
   it('다른 주의 저장본·복사 기록은 영향을 주지 않는다', () => {
     expect(hasUnreportedWeek({ ...base, drafts: { '2026-11-09': '다음 주 글' }, copiedWeeks: ['2026-10-26'] })).toBe(false);
+  });
+});
+
+describe('missingReportBlocks / mergeMissingBlocks — 직접 고친 글', () => {
+  const todos = [
+    done({ id: 'r', text: '바이러스 검사', kind: 'routine', completedAt: '2026-11-02T09:00:00' }),
+    done({ id: 'a', text: '유지보수', category: '가나시청', completedAt: '2026-11-03T11:00:00', subtasks: [{ id: 's', text: '배너 교체', completed: true }] }),
+    done({ id: 'b', text: '서버 점검', category: '다라시스템', completedAt: '2026-11-04T11:00:00' }),
+  ];
+  const report = build(todos);
+
+  it('글에 제목 줄이 모두 있으면 빠진 것이 없다 (하위 항목이 달라도 무시)', () => {
+    const draft = '2026.11.2 바이러스 검사 완료\n\n[가나시청] 유지보수\n[다라시스템] 서버 점검';
+    expect(missingReportBlocks(report, draft)).toEqual({ dateLines: [], projectLines: [] });
+  });
+
+  it('날짜 덩어리와 프로젝트 덩어리가 각각 빠진 것을 찾는다', () => {
+    const draft = '[가나시청] 유지보수';
+    const missing = missingReportBlocks(report, draft);
+    expect(missing.dateLines).toEqual(['2026.11.2 바이러스 검사 완료']);
+    expect(missing.projectLines).toEqual(['[다라시스템] 서버 점검']);
+  });
+
+  it('빈 줄이 있는 글: 날짜는 날짜 구역 끝에, 프로젝트는 맨 끝에 넣는다', () => {
+    const draft = '2026.11.1 직접 쓴 줄\n\n[가나시청] 유지보수';
+    const merged = mergeMissingBlocks(draft, {
+      dateLines: ['2026.11.2 바이러스 검사 완료'],
+      projectLines: ['[다라시스템] 서버 점검'],
+    });
+    expect(merged).toBe('2026.11.1 직접 쓴 줄\n2026.11.2 바이러스 검사 완료\n\n[가나시청] 유지보수\n[다라시스템] 서버 점검');
+  });
+
+  it('프로젝트 줄뿐인 글에 날짜 덩어리를 넣으면 앞에 날짜 구역을 만든다', () => {
+    const merged = mergeMissingBlocks('[가나시청] 유지보수', { dateLines: ['2026.11.2 바이러스 검사 완료'], projectLines: [] });
+    expect(merged).toBe('2026.11.2 바이러스 검사 완료\n\n[가나시청] 유지보수');
+  });
+
+  it('날짜 줄뿐인 글에 프로젝트 덩어리를 넣으면 빈 줄로 나눈다', () => {
+    const merged = mergeMissingBlocks('2026.11.2 바이러스 검사 완료', { dateLines: [], projectLines: ['[다라시스템] 서버 점검\n- 로그 확인'] });
+    expect(merged).toBe('2026.11.2 바이러스 검사 완료\n\n[다라시스템] 서버 점검\n- 로그 확인');
+  });
+
+  it('프로젝트 줄뿐인 글에 프로젝트 덩어리를 넣으면 빈 줄 없이 잇는다', () => {
+    const merged = mergeMissingBlocks('[가나시청] 유지보수\n', { dateLines: [], projectLines: ['[다라시스템] 서버 점검'] });
+    expect(merged).toBe('[가나시청] 유지보수\n[다라시스템] 서버 점검');
+  });
+
+  it('빈 글에는 자동 생성 모양 그대로 들어간다', () => {
+    const missing = missingReportBlocks(report, '');
+    expect(mergeMissingBlocks('', missing)).toBe(report.text);
   });
 });

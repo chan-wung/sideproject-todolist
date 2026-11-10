@@ -166,6 +166,51 @@ export function buildWeeklyReport(input: {
   };
 }
 
+// 덩어리('제목\n- 하위')의 첫 줄(제목)
+const blockTitle = (block: string) => block.split('\n')[0].trim();
+
+// 직접 고친 글(draft)에 제목 줄이 없는 자동 생성 덩어리를 찾는다.
+// 하위 항목이나 날짜 줄 뒤쪽은 비교하지 않는다(사용자가 고쳤을 수 있으므로 제목 줄만 본다).
+export function missingReportBlocks(
+  report: Pick<WeeklyReport, 'dateLines' | 'projectLines'>,
+  draft: string,
+): { dateLines: string[]; projectLines: string[] } {
+  const present = new Set(draft.split('\n').map(line => line.trim()).filter(Boolean));
+  const missing = (blocks: string[]) => blocks.filter(block => !present.has(blockTitle(block)));
+  return { dateLines: missing(report.dateLines), projectLines: missing(report.projectLines) };
+}
+
+const DATE_LINE = /^\d{4}\.\d{1,2}\.\d{1,2}\s/;
+
+// 빠진 덩어리를 직접 고친 글에 끼워 넣는다.
+// 날짜 덩어리는 날짜 구역 끝(첫 빈 줄 앞)에, [프로젝트] 덩어리는 글 맨 끝에 넣는다.
+export function mergeMissingBlocks(
+  draft: string,
+  missing: { dateLines: string[]; projectLines: string[] },
+): string {
+  const trimmed = draft.replace(/\s+$/, '');
+  const lines = trimmed === '' ? [] : trimmed.split('\n');
+  const blank = lines.findIndex(line => line.trim() === '');
+  const dateAdd = missing.dateLines.flatMap(block => block.split('\n'));
+  const projectAdd = missing.projectLines.flatMap(block => block.split('\n'));
+
+  let result: string[];
+  if (blank === -1) {
+    result = dateAdd.length > 0 && lines.length > 0 && !DATE_LINE.test(lines[0].trim())
+      ? [...dateAdd, '', ...lines]  // 프로젝트 줄뿐인 글: 날짜 구역을 앞에 만든다
+      : [...lines, ...dateAdd];      // 날짜 줄뿐이거나 빈 글
+  } else {
+    result = [...lines.slice(0, blank), ...dateAdd, ...lines.slice(blank)];
+  }
+
+  if (projectAdd.length > 0) {
+    const hasBlank = result.some(line => line.trim() === '');
+    if (result.length > 0 && !hasBlank && DATE_LINE.test(result[0].trim())) result.push('');
+    result.push(...projectAdd);
+  }
+  return result.join('\n');
+}
+
 // 이전·다음 주의 월요일
 export function shiftWeek(weekStart: string, weeks: number): string {
   return addDaysStr(weekStart, weeks * 7);

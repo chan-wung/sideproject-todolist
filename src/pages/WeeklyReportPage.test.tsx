@@ -255,3 +255,38 @@ describe('WeeklyReportPage — 하위 항목 포함', () => {
   });
 });
 
+
+describe('WeeklyReportPage — 직접 고친 글에 빠진 완료 항목', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-04T10:00:00'));
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
+
+  it('고치지 않았으면 안내가 없다', () => {
+    const { queryByRole } = setup();
+    expect(queryByRole('button', { name: '빠진 항목 넣기' })).toBeNull();
+  });
+
+  it('직접 고친 글에 제목 줄이 없는 항목을 알려 주고, 누르면 끼워 넣은 뒤 안내가 사라진다', () => {
+    const { getByRole, getByText, queryByRole, textarea } = setup();
+    fireEvent.change(textarea(), { target: { value: '2026.11.2 바이러스 검사 완료\n직접 쓴 메모' } });
+
+    expect(getByText('직접 고친 글에 없는 완료 항목이 1개 있습니다.')).toBeTruthy();
+    expect(getByText('[가나시청] 유지보수(홈페이지 수정요청)')).toBeTruthy();
+
+    fireEvent.click(getByRole('button', { name: '빠진 항목 넣기' }));
+    expect(textarea().value).toBe('2026.11.2 바이러스 검사 완료\n직접 쓴 메모\n\n[가나시청] 유지보수(홈페이지 수정요청)');
+    expect(queryByRole('button', { name: '빠진 항목 넣기' })).toBeNull();
+  });
+
+  it('고친 글에 모든 제목이 있으면 안내가 없다', () => {
+    const { queryByRole, textarea } = setup();
+    fireEvent.change(textarea(), { target: { value: `${THIS_WEEK_TEXT}\n직접 쓴 메모` } });
+    expect(queryByRole('button', { name: '빠진 항목 넣기' })).toBeNull();
+  });
+});

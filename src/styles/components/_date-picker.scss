@@ -11,7 +11,7 @@
 
     &--selected {
       color: var(--color-on-accent);
-      background: var(--color-main);
+      background: var(--color-main-fill);
       @include font(13, "Bold");
     }
   }

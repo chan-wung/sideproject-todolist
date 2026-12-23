@@ -417,8 +417,8 @@
 
     &--active {
       color: var(--color-on-accent);
-      background: var(--color-main);
-      border-color: var(--color-main);
+      background: var(--color-main-fill);
+      border-color: var(--color-main-fill);
     }
   }
 
@@ -723,14 +723,14 @@
   &__sub-add-btn {
     flex-shrink: 0;
     @include size(45);
-    background: svgIcoAddPlus(#fff, var(--color-main)) no-repeat center / 20px 20px;
-    border: 1px solid var(--color-main);
+    background: svgIcoAddPlus(#fff, var(--color-main-fill)) no-repeat center / 20px 20px;
+    border: 1px solid var(--color-main-fill);
     border-radius: 8px;
     cursor: pointer;
     @include transition(background-color transform);
 
     &:hover {
-      background-color: color-mix(in srgb, var(--color-main) 85%, black);
+      background-color: color-mix(in srgb, var(--color-main-fill) 85%, black);
     }
   }
 }

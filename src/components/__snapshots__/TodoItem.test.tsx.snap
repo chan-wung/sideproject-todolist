@@ -1470,12 +1470,14 @@ exports[`TodoItem > 렌더 스냅샷 > 편집 모드 1`] = `
             class="todo-item__category-suggest"
           >
             <button
+              aria-pressed="true"
               class="todo-item__category-suggest-btn todo-item__category-suggest-btn--active"
               type="button"
             >
               업무
             </button>
             <button
+              aria-pressed="false"
               class="todo-item__category-suggest-btn"
               type="button"
             >
@@ -1770,12 +1772,14 @@ exports[`TodoItem > 렌더 스냅샷 > 편집 모드 — 반복 시리즈 회차
             class="todo-item__category-suggest"
           >
             <button
+              aria-pressed="true"
               class="todo-item__category-suggest-btn todo-item__category-suggest-btn--active"
               type="button"
             >
               업무
             </button>
             <button
+              aria-pressed="false"
               class="todo-item__category-suggest-btn"
               type="button"
             >

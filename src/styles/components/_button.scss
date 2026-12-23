@@ -18,7 +18,7 @@
   }
 
   // --- Filled variants ---
-  &--main      { @include btn-filled(var(--color-main)); }
+  &--main      { @include btn-filled(var(--color-main-fill)); }
   &--point     { 
     color: var(--txt-color-tit); 
     @include btn-filled(var(--color-sub));
@@ -27,7 +27,7 @@
   &--lightgray { @include btn-filled($grayC); }
 
   // --- Outline variants ---
-  &--outline      { @include btn-outline(var(--color-main)); }
+  &--outline      { @include btn-outline(var(--color-main-text), var(--color-main-fill)); }
   &--outline-gray { @include btn-outline($gray5); }
 
   // --- Size variants ---

@@ -154,7 +154,8 @@
   }
 }
 
-@mixin btn-outline($color) {
+// $fill: 마우스를 올렸을 때 채우는 색 (흰 글자가 얹힌다)
+@mixin btn-outline($color, $fill: $color) {
   background: transparent;
   border: 1px solid $color;
 
@@ -166,8 +167,8 @@
 
   &:not(.btn--ani):not(.btn--slide):hover,
   &:not(.btn--ani):not(.btn--slide):focus {
-    background: $color;
-    border-color: $color;
+    background: $fill;
+    border-color: $fill;
     @if type-of($color) == 'color' and lightness($color) > 60% {
       color: $black1;
     } @else {

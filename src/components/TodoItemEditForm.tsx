@@ -144,6 +144,7 @@ export default function TodoItemEditForm({ todo, categories, memos, onSave, onCa
                       key={c}
                       type="button"
                       className={`todo-item__category-suggest-btn${editCategory === c ? ' todo-item__category-suggest-btn--active' : ''}`}
+                      aria-pressed={editCategory === c}
                       onClick={() => setEditCategory(c)}
                     >
                       {c}

@@ -100,11 +100,11 @@ $tbl_border: 1px solid $border_color;
   --color-main-20: #{$main-color20};
   --color-main-10: #{$main-color10};
   --color-main-5:  #{$main-color5};
+  --color-main-fill: #{$main-color}; /* 흰 글자를 얹는 파란 면(고른 버튼·주요 버튼). 다크모드에서도 같은 값이라 흰 글자가 항상 읽힌다 */
   --color-sub: #{$sub-color};
 
-  /* Segmented Control (탭·정렬) */
+  /* 연한 회색 면 (선택 버튼 묶음의 바탕, 막대 그래프의 빈 칸 등) */
   --color-tab-bg: rgba(0, 0, 0, 0.07);
-  --color-tab-active-bg: #{$white};
 
   /* Fonts */
   --font-main: #{$font_family}, sans-serif;
@@ -146,7 +146,7 @@ $tbl_border: 1px solid $border_color;
   --color-bg: #0D0D0D; --color-white: #1C1C1E; --color-black: #fff; --color-border: rgba(255, 255, 255, 0.25);
   --color-main: #5AA0FF; --main-color: #5AA0FF;
   --color-main-5: #0D1F3A; --color-main-10: #122850; --color-main-20: #1A3D78;
-  --color-tab-bg: rgba(255, 255, 255, 0.08); --color-tab-active-bg: #2C2C2E;
+  --color-tab-bg: rgba(255, 255, 255, 0.08);
   --color-main-text: #7DB4FF; --color-danger-text: #FF7B7B; --color-warning-text: #FFC94D; --color-success-text: #4CD08A; --color-neutral-text: #C4C9D0;
   --color-sunday: #FF6B6B; --color-saturday: #5AB8FF;
 }

@@ -35,29 +35,8 @@
 
   // ── 월·주·일 보기 전환 ──
   &__views {
-    padding: rem(3);
-    display: inline-flex;
-    gap: rem(2);
-    background: var(--color-tab-bg);
-    border-radius: 10px;
-  }
-
-  &__view-btn {
-    min-width: rem(48);
-    padding: rem(5) rem(14);
-    color: var(--txt-color-base);
-    border-radius: 8px;
-    @include font(13, "Medium");
-    @include transition(color background-color);
-
-    &:focus-visible {
-      outline: 2px dashed var(--color-main);
-      outline-offset: 1px;
-    }
-
-    &--active {
-      color: var(--txt-color-tit);
-      background: var(--color-tab-active-bg);
+    .segmented__btn {
+      min-width: rem(48); // 한 글자짜리 버튼이라 누르는 폭을 넓힌다
     }
   }
 
@@ -156,7 +135,7 @@
       @include size(22);
       @include flex-center;
       color: var(--color-on-accent);
-      background: var(--color-main);
+      background: var(--color-main-fill);
       border-radius: 50%;
       @include font(12, "Bold");
     }
@@ -201,7 +180,7 @@
 
     &--task {
       color: var(--color-on-accent);
-      background: var(--color-main);
+      background: var(--color-main-fill);
     }
 
     &--upcoming {

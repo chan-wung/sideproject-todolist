@@ -1,0 +1,64 @@
+// =============================================
+// SEGMENTED (여럿 중 하나를 고르는 버튼 묶음: 필터·정렬·보기 방식)
+// 고른 버튼은 파란 면에 흰 글자로 보여 준다. 마크업은 SegmentedControl 컴포넌트가 만든다.
+// =============================================
+
+.segmented {
+  min-width: 0;
+  max-width: 100%;
+  padding: rem(3);
+  display: inline-flex;
+  flex-wrap: wrap; // 버튼이 많은 묶음은 좁은 화면(320px)에서 화면 밖으로 넘치지 않고 다음 줄로 내려간다
+  gap: rem(2);
+  background: var(--color-tab-bg);
+  border-radius: 10px;
+
+  // 768px 이하에서 줄 너비를 꽉 채운다
+  &--fill {
+    @include below_tab {
+      width: 100%;
+    }
+  }
+
+  &__btn {
+    min-height: rem(34);
+    padding: rem(4) rem(10);
+    @include flex-center;
+    color: var(--txt-color-base);
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    @include font(13, "Medium");
+    white-space: nowrap;
+    cursor: pointer;
+    @include transition(background-color box-shadow color);
+
+    &:hover {
+      background: color-mix(in srgb, var(--txt-color-base) 6%, transparent);
+    }
+
+    &:focus-visible {
+      outline: 2px dashed var(--color-main);
+      outline-offset: 1px;
+    }
+
+    &--active,
+    &--active:hover {
+      color: var(--color-on-accent);
+      background: var(--color-main-fill);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    }
+
+    .segmented--fill & {
+      @include below_tab {
+        flex: 1;
+      }
+    }
+  }
+
+  // 버튼 안의 개수: 배경·테두리 없이 숫자만 굵게
+  &__count {
+    margin-left: rem(4);
+    @include font(13, "Bold");
+  }
+}

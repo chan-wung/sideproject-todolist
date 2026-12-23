@@ -27,7 +27,7 @@
     @include flex-center;
     gap: rem(6);
     color: var(--color-on-accent);
-    background: var(--color-main);
+    background: var(--color-main-fill);
     border: 0;
     @include font(15, "SemiBold");
     cursor: pointer;

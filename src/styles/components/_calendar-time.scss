@@ -80,7 +80,7 @@ $calendar_gutter: rem(40);
 
     .calendar__time-head--today & {
       color: var(--color-on-accent);
-      background: var(--color-main);
+      background: var(--color-main-fill);
     }
   }
 

@@ -49,6 +49,7 @@ describe('MemoPage', () => {
     expect(getByDisplayValue('서버 계정')).toBeTruthy();
     expect(getByDisplayValue('아이디: test')).toBeTruthy();
     expect(list().querySelector('.memo-page__item--active')?.textContent).toContain('서버 계정');
+    expect(within(list()).getByRole('button', { current: true }).textContent).toContain('서버 계정'); // 색뿐 아니라 스크린리더에도 알린다
   });
 
   it('화면 제목은 h1 하나다', () => {

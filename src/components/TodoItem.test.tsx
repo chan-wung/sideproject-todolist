@@ -374,7 +374,10 @@ describe('TodoItem', () => {
     it('프로젝트 추천 버튼을 누르면 입력값이 바뀐다', () => {
       const utils = setup();
       enterEdit(utils);
-      fireEvent.click(q(utils.container, '.todo-item__category-suggest-btn:not(.todo-item__category-suggest-btn--active)'));
+      const suggest = q(utils.container, '.todo-item__category-suggest-btn:not(.todo-item__category-suggest-btn--active)');
+      expect(suggest.getAttribute('aria-pressed')).toBe('false');
+      fireEvent.click(suggest);
+      expect(suggest.getAttribute('aria-pressed')).toBe('true');
       expect(q<HTMLInputElement>(utils.container, '#todo-edit-category-t1').value).toBe('개인');
     });
 

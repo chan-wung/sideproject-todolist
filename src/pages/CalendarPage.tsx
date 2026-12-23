@@ -10,7 +10,7 @@ import PageHead from '../components/PageHead';
 import CalendarMonthView from '../components/CalendarMonthView';
 import CalendarTimeGrid from '../components/CalendarTimeGrid';
 import CalendarDayDetail from '../components/CalendarDayDetail';
-import { cx } from '../utils/classNames';
+import SegmentedControl from '../components/SegmentedControl';
 
 interface Props {
   todos: Todo[];
@@ -27,6 +27,8 @@ const NAV_LABEL: Record<CalendarView, { prev: string; next: string }> = {
   week: { prev: '이전 주', next: '다음 주' },
   day: { prev: '이전 날', next: '다음 날' },
 };
+
+const VIEW_OPTIONS = CALENDAR_VIEW_OPTIONS.map(value => ({ value, label: CALENDAR_VIEW_LABEL[value] }));
 
 // '2026-11-01' → '11.1'
 const monthDot = (date: string) => `${Number(date.slice(5, 7))}.${Number(date.slice(8, 10))}`;
@@ -109,19 +111,7 @@ export default function CalendarPage({ todos, series, completionLog }: Props) {
           />
 
           <div className="calendar__tools">
-            <div className="calendar__views" role="group" aria-label="보기 방식">
-              {CALENDAR_VIEW_OPTIONS.map(v => (
-                <button
-                  key={v}
-                  type="button"
-                  className={cx('calendar__view-btn', v === view ? 'calendar__view-btn--active' : '')}
-                  aria-pressed={v === view}
-                  onClick={() => changeView(v)}
-                >
-                  {CALENDAR_VIEW_LABEL[v]}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl label="보기 방식" className="calendar__views" options={VIEW_OPTIONS} value={view} onChange={changeView} />
             <label className="form-chk form-chk--checkbox">
               <input type="checkbox" checked={hideDone} onChange={e => setHideDone(e.target.checked)} />
               <span className="form-chk__text">완료한 항목 숨기기</span>

@@ -187,7 +187,7 @@
     border-radius: 8px;
     @include font(14, "Bold");
     cursor: pointer;
-    @include btn-filled(var(--color-main));
+    @include btn-filled(var(--color-main-fill));
 
     @include below_tab {
       width: 100%;

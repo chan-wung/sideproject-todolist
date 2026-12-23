@@ -186,8 +186,8 @@
     }
 
     &--active {
-      background: var(--color-main);
-      border-left-color: var(--color-main);
+      background: var(--color-main-fill);
+      border-left-color: var(--color-main-fill);
       box-shadow: 0 1px 4px color-mix(in srgb, var(--color-main) 15%, transparent);
     }
 
@@ -197,8 +197,8 @@
     }
 
     &--active#{&}--pinned {
-      background: var(--color-main);
-      border-left-color: var(--color-main);
+      background: var(--color-main-fill);
+      border-left-color: var(--color-main-fill);
     }
 
     &--dragging {

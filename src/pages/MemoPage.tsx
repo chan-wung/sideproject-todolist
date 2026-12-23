@@ -193,7 +193,12 @@ export default function MemoPage({ memos, setMemos, activeId, setActiveId, todos
                     m.id === dragOverId ? 'memo-page__item--drag-over' : '',
                   )}
                 >
-                  <button type="button" className="memo-page__item-btn" onClick={() => { setActiveId(m.id); setMobileControlsOpen(false); }}>
+                  <button
+                    type="button"
+                    className="memo-page__item-btn"
+                    aria-current={m.id === activeId ? 'true' : undefined}
+                    onClick={() => { setActiveId(m.id); setMobileControlsOpen(false); }}
+                  >
                     <span className="memo-page__drag-handle" aria-hidden="true">⠿</span>
                     <span className="memo-page__item-tit">{m.title || '제목 없음'}</span>
                     {linkedCount > 0 && (

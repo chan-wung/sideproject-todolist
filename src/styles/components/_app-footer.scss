@@ -9,7 +9,7 @@
   justify-content: center;
   align-items: center;
   color: var(--color-on-accent);
-  background: var(--color-main);
+  background: var(--color-main-fill);
   border: none;
   border-radius: 50%;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
@@ -28,7 +28,7 @@
   @include transition();
 
   &:hover {
-    background: color-mix(in srgb, var(--color-main) 92%, black);
+    background: color-mix(in srgb, var(--color-main-fill) 92%, black);
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
     transform: translateY(-2px);
   }

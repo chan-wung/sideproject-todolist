@@ -1,5 +1,7 @@
 import type { FilterStatus, SortKey, DueScope } from '../types/todo';
+import SegmentedControl, { SegmentButton } from './SegmentedControl';
 import { RepeatIcon } from './icons';
+import { cx } from '../utils/classNames';
 
 interface Props {
   filterStatus: FilterStatus;
@@ -27,20 +29,20 @@ interface Props {
   onExpandAll: () => void;
 }
 
-const STATUS_TABS: { value: FilterStatus; label: string }[] = [
+const STATUS_OPTIONS: { value: FilterStatus; label: string }[] = [
   { value: 'all', label: '전체' },
   { value: 'active', label: '진행 중' },
   { value: 'completed', label: '완료' },
 ];
 
-const SORT_BTNS: { value: SortKey; label: string }[] = [
+const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: 'default', label: '최신순' },
   { value: 'priority', label: '우선순위' },
   { value: 'dueDate', label: '마감일순' },
   { value: 'manual', label: '직접 정렬' },
 ];
 
-const DUE_BTNS: { value: DueScope; label: string }[] = [
+const DUE_OPTIONS: { value: DueScope; label: string }[] = [
   { value: 'all', label: '전체' },
   { value: 'today', label: '오늘 마감' },
   { value: 'week', label: '이번주 마감' },
@@ -72,61 +74,25 @@ export default function FilterBar({
   onCollapseAll,
   onExpandAll,
 }: Props) {
+  const statusOptions = STATUS_OPTIONS.map(option => option.value === 'active' && activeCount > 0
+    ? { ...option, label: <>{option.label}<span className="segmented__count">{activeCount}</span></> }
+    : option);
+
   return (
     <div className="filter-bar">
       <input className="filter-bar__search" type="search" placeholder="검색 (제목·프로젝트)"
         aria-label="할일 검색"
         value={query} onChange={e => setQuery(e.target.value)} />
-      
-      <div className="filter-bar__tabs">
-        {STATUS_TABS.map(tab => (
-          <button
-            key={tab.value}
-            className={`filter-bar__tab${filterStatus === tab.value ? ' filter-bar__tab--active' : ''}`}
-            onClick={() => setFilterStatus(tab.value)}
-            type="button"
-          >
-            {tab.label}
-            {tab.value === 'active' && activeCount > 0 && (
-              <span className="filter-bar__count">{activeCount}</span>
-            )}
-          </button>
-        ))}
-      </div>
+
+      <SegmentedControl label="완료 상태" className="filter-bar__tabs" fill options={statusOptions} value={filterStatus} onChange={setFilterStatus} />
 
       <div className="filter-bar__right">
-        <div className="filter-bar__sort">
-          {DUE_BTNS.map(btn => (
-            <button
-              key={btn.value}
-              className={`filter-bar__sort-btn${dueScope === btn.value ? ' filter-bar__sort-btn--active' : ''}`}
-              type="button"
-              onClick={() => setDueScope(btn.value)}
-            >
-              {btn.label}
-            </button>
-          ))}
-          <button
-            className={`filter-bar__sort-btn${recurrenceOnly ? ' filter-bar__sort-btn--active' : ''}`}
-            type="button"
-            onClick={() => setRecurrenceOnly(!recurrenceOnly)}
-            aria-pressed={recurrenceOnly}
-          >
+        <SegmentedControl label="마감 조건" fill options={DUE_OPTIONS} value={dueScope} onChange={setDueScope}>
+          <SegmentButton active={recurrenceOnly} onClick={() => setRecurrenceOnly(!recurrenceOnly)}>
             <RepeatIcon className="ico-text" />반복만
-          </button>
-        </div>
-        <div className="filter-bar__sort">
-          {SORT_BTNS.map(btn => (
-            <button
-              key={btn.value}
-              className={`filter-bar__sort-btn${sortKey === btn.value ? ' filter-bar__sort-btn--active' : ''}`}
-              type="button"
-              onClick={() => setSortKey(btn.value)}
-            >
-              {btn.label}
-            </button>
-          ))}
-        </div>
+          </SegmentButton>
+        </SegmentedControl>
+        <SegmentedControl label="정렬 기준" fill options={SORT_OPTIONS} value={sortKey} onChange={setSortKey} />
       </div>
 
       <div className="filter-bar__secondary">
@@ -147,7 +113,7 @@ export default function FilterBar({
 
           {(hasTodos || selectionMode) && (
             <button
-              className={`filter-bar__select-btn${selectionMode ? ' filter-bar__select-btn--active' : ''}`}
+              className={cx('filter-bar__select-btn', selectionMode ? 'filter-bar__select-btn--active' : '')}
               type="button"
               onClick={onToggleSelectionMode}
             >
@@ -157,7 +123,7 @@ export default function FilterBar({
 
           {hasTodos && hasSubtasks && (
             <button
-              className={`filter-bar__collapse-btn${allCollapsed ? '' : ' filter-bar__collapse-btn--active'}`}
+              className={cx('filter-bar__collapse-btn', allCollapsed ? '' : 'filter-bar__collapse-btn--active')}
               type="button"
               onClick={allCollapsed ? onExpandAll : onCollapseAll}
             >

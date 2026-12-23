@@ -1,9 +1,9 @@
 import { useId, useRef, useState } from 'react';
 import { useModalDialog } from '../hooks/useModalDialog';
-import { PRIORITY_LABEL } from '../constants/labels';
 import type { CompletionLogEntry } from '../types/todo';
 import { formatDate, formatTime, toLocalDateStr } from '../utils/date';
 import { truncate } from '../utils/text';
+import Badge, { PriorityBadge } from './Badge';
 import ConfirmModal from './ConfirmModal';
 import DateRangePicker from './DateRangePicker';
 import EmptyState from './EmptyState';
@@ -154,10 +154,8 @@ export default function CompletionLogModal({ isOpen, onClose, entries, onReset, 
                     <li key={entry.id + entry.completedAt} className="completion-log-modal__item">
                       <div className="completion-log-modal__item-meta">
                         <span className="completion-log-modal__item-time">{formatTime(entry.completedAt)}</span>
-                        <span className={`completion-log-modal__item-badge completion-log-modal__item-badge--${entry.priority}`}>
-                          {PRIORITY_LABEL[entry.priority]}
-                        </span>
-                        <span className="completion-log-modal__item-category">{entry.category}</span>
+                        <PriorityBadge priority={entry.priority} />
+                        {entry.category && <Badge tone="main">{entry.category}</Badge>}
                         <div className="completion-log-modal__item-btns">
                           <button
                             type="button"

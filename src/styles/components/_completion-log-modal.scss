@@ -210,8 +210,9 @@ dialog.completion-log-modal {
 
   &__item-meta {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: rem(8);
+    gap: rem(6) rem(8);
   }
 
   &__item-time {
@@ -246,28 +247,6 @@ dialog.completion-log-modal {
       content: '· ';
       color: $gray9;
     }
-  }
-
-  &__item-badge {
-    flex-shrink: 0;
-    padding: rem(2) rem(8);
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    border-radius: 100px;
-    @include font(11, "Bold");
-
-    &--high   { color: var(--color-on-accent); background: var(--color-danger); }
-    &--medium { color: var(--txt-color-tit); background: var(--color-sub); }
-    &--low    { color: var(--color-on-accent); background: var(--color-success); }
-  }
-
-  &__item-category {
-    flex-shrink: 0;
-    padding: rem(2) rem(8);
-    color: var(--color-on-accent);
-    background: var(--color-main);
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    border-radius: 100px;
-    @include font(11, "Medium");
   }
 
   &__item-btns {

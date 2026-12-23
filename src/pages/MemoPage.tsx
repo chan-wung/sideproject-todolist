@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useDismiss } from '../hooks/useDismiss';
+import Badge from '../components/Badge';
 import ConfirmModal from '../components/ConfirmModal';
 import EmptyState from '../components/EmptyState';
 import PageHead from '../components/PageHead';
@@ -208,9 +209,10 @@ export default function MemoPage({ memos, setMemos, activeId, setActiveId, todos
                     <span className="memo-page__drag-handle" aria-hidden="true">⠿</span>
                     <span className="memo-page__item-tit">{m.title || '제목 없음'}</span>
                     {linkedCount > 0 && (
-                      <span className="memo-page__item-count" aria-label={`연결된 할 일 ${linkedCount}개`}>
-                        {linkedCount}
-                      </span>
+                      <Badge tone="main" className="memo-page__item-count">
+                        <span aria-hidden="true">{linkedCount}</span>
+                        <span className="screen-out">연결된 할 일 {linkedCount}개</span>
+                      </Badge>
                     )}
                   </button>
                   <div className="memo-page__item-actions">

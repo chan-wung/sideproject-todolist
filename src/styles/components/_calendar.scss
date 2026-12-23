@@ -220,13 +220,10 @@
     }
   }
 
+  // 좁은 화면에서 띠 대신 보이는 일정 개수(Badge). 칸이 좁아 안쪽 여백만 줄인다
   &__count {
     align-self: flex-start;
-    padding: 0 rem(6);
-    color: var(--color-main);
-    background: var(--color-main-10);
-    border-radius: 100px;
-    @include font(11, "Bold");
+    padding: 0 rem(5);
 
     @include tablet_pc {
       display: none;
@@ -260,35 +257,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: rem(6);
-  }
-
-  &__badge {
-    padding: rem(2) rem(8);
-    color: var(--txt-color-tit);
-    background: var(--color-tab-bg);
-    border-radius: 100px;
-    @include font(11, "Bold");
-
-    &--routine {
-      color: var(--color-main);
-      background: var(--color-main-10);
-    }
-
-    &--task {
-      color: var(--color-on-accent);
-      background: var(--color-main);
-    }
-
-    &--plan {
-      color: var(--txt-color-base);
-      background: transparent;
-      border: 1px dashed var(--color-border);
-    }
-  }
-
-  &__cat {
-    color: var(--txt-color-base);
-    @include font(12, "Medium");
   }
 
   &__period {

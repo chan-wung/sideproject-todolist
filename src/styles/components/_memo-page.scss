@@ -260,23 +260,16 @@
     }
   }
 
+  // 연결된 할 일 개수(Badge). 색이 깔린 줄에서는 흰 글자·흰 테두리로 보여 준다
   &__item-count {
     flex-shrink: 0;
-    min-width: rem(18);
-    height: rem(18);
-    padding: 0 rem(5);
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    color: var(--color-main);
-    background: var(--color-main-5);
-    border-radius: 100px;
-    @include font(10, "Bold");
+    padding: 0 rem(6);
+    position: relative; // 안에 든 숨은 글(.screen-out)이 스크롤되는 목록 밖으로 새어 나가지 않게 한다
 
     .memo-page__item--active &,
     .memo-page__item--pinned & {
       color: var(--color-on-accent);
-      background: rgba(255, 255, 255, 0.25);
+      border-color: currentColor;
     }
   }
 

@@ -5,11 +5,13 @@ import { PRIORITY_LABEL, PRIORITY_OPTIONS, FREQUENCY_LABEL, FREQUENCY_OPTIONS, K
 import type { Todo, RecurrenceSeries, RecurrenceFrequency, TodoKind } from '../types/todo';
 import { normalizeKind, kindAllowsRecurrence } from '../utils/kind';
 import { formatDate, todayStr, upcomingOccurrences } from '../utils/date';
+import Badge, { KindBadge, PriorityBadge } from './Badge';
 import ConfirmModal from './ConfirmModal';
 import DatePicker from './DatePicker';
 import EmptyState from './EmptyState';
 import FieldError from './FieldError';
 import { RepeatIcon } from './icons';
+import { cx } from '../utils/classNames';
 
 interface SeriesInput {
   text: string;
@@ -248,9 +250,10 @@ export default function RecurrenceSeriesModal({ isOpen, onClose, seriesList, tod
                   ? upcomingOccurrences(s.anchorDate, s.frequency, today, 3, s.endDate)
                   : [];
                 const isEditing = editingId === s.id;
+                const kind = normalizeKind(s.kind);
 
                 return (
-                  <li key={s.id} className={`recurrence-modal__item${s.status === 'ended' ? ' recurrence-modal__item--ended' : ''}`}>
+                  <li key={s.id} className={cx('recurrence-modal__item', s.status === 'ended' ? 'recurrence-modal__item--ended' : '')}>
                     {isEditing ? (
                       <div className="recurrence-modal__edit" ref={editRef}>
                         <div className="recurrence-modal__field">
@@ -283,16 +286,14 @@ export default function RecurrenceSeriesModal({ isOpen, onClose, seriesList, tod
                         <div className="recurrence-modal__item-main">
                           <p className="recurrence-modal__item-text">{s.text}</p>
                           <div className="recurrence-modal__item-meta">
-                            {normalizeKind(s.kind) !== 'task' && (
-                              <span className="recurrence-modal__badge">{KIND_LABEL[normalizeKind(s.kind)]}</span>
-                            )}
-                            <span className="recurrence-modal__badge recurrence-modal__badge--freq"><RepeatIcon className="ico-text" />{FREQUENCY_LABEL[s.frequency]}</span>
-                            <span className={`recurrence-modal__badge recurrence-modal__badge--${s.priority}`}>{PRIORITY_LABEL[s.priority]}</span>
-                            <span className="recurrence-modal__badge recurrence-modal__badge--cat">{s.category}</span>
-                            <span className="recurrence-modal__badge">기준일 {formatDate(s.anchorDate)}</span>
-                            {s.endDate && <span className="recurrence-modal__badge">종료 {formatDate(s.endDate)}</span>}
-                            <span className="recurrence-modal__badge">생성된 회차 {instanceCount}개</span>
-                            {s.status === 'ended' && <span className="recurrence-modal__badge recurrence-modal__badge--ended">종료됨</span>}
+                            {kind !== 'task' && <KindBadge kind={kind} />}
+                            <Badge><RepeatIcon className="ico-text" />{FREQUENCY_LABEL[s.frequency]}</Badge>
+                            <PriorityBadge priority={s.priority} />
+                            {s.category && <Badge tone="main">{s.category}</Badge>}
+                            <Badge>기준일 {formatDate(s.anchorDate)}</Badge>
+                            {s.endDate && <Badge>종료 {formatDate(s.endDate)}</Badge>}
+                            <Badge>생성된 회차 {instanceCount}개</Badge>
+                            {s.status === 'ended' && <Badge tone="outline">종료됨</Badge>}
                           </div>
                           <p className="recurrence-modal__upcoming">
                             {s.status === 'ended'

@@ -1,7 +1,6 @@
-import { KIND_LABEL } from '../constants/labels';
 import { formatPeriod, type CalendarItem } from '../utils/calendar';
 import { formatMonthDayWeekday } from '../utils/date';
-import { itemClass } from '../utils/calendarClass';
+import Badge, { KindBadge } from './Badge';
 import EmptyState from './EmptyState';
 import ViewLink from './ViewLink';
 
@@ -24,11 +23,9 @@ export default function CalendarDayDetail({ selected, items }: Props) {
             <ul className="calendar__list">
               {items.map(item => (
                 <li key={item.key} className="calendar__item">
-                  <span className={itemClass(item, 'calendar__badge')}>{KIND_LABEL[item.kind]}</span>
-                  {item.upcoming && <span className="calendar__badge calendar__badge--plan">예정</span>}
-                  {item.category && item.category !== '기본' && (
-                    <span className="calendar__cat">{item.category}</span>
-                  )}
+                  <KindBadge kind={item.kind} />
+                  {item.upcoming && <Badge tone="dashed">예정</Badge>}
+                  {item.category && item.category !== '기본' && <Badge tone="main">{item.category}</Badge>}
                   {formatPeriod(item) && <span className="calendar__period">{formatPeriod(item)}</span>}
                   <span className={`calendar__item-txt${item.completed ? ' calendar__item-txt--done' : ''}`}>
                     {item.text}

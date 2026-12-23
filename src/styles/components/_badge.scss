@@ -1,0 +1,26 @@
+// =============================================
+// BADGE (상태·분류·개수를 짧게 알려 주는 표시. 누르는 것은 배지가 아니라 버튼이다)
+// 배경색은 연한 색도 넣지 않는다: 투명 배경 + 글자색과 같은 계열의 얇은 테두리 + 글자.
+// =============================================
+
+.badge {
+  max-width: 100%;
+  padding: rem(2) rem(8);
+  display: inline-block;
+  color: var(--color-neutral-text);
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: 100px;
+  @include font(12, "SemiBold");
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+
+  &--main    { color: var(--color-main-text); }
+  &--danger  { color: var(--color-danger-text); }
+  &--warning { color: var(--color-warning-text); }
+  &--success { color: var(--color-success-text); }
+
+  // 테두리로 구분하는 상태: 끝난 것은 진한 테두리, 아직 오지 않은 것은 점선
+  &--outline { border-color: currentColor; }
+  &--dashed  { border-style: dashed; }
+}

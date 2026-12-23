@@ -105,7 +105,7 @@ describe('TodoItem 종류 배지와 편집', () => {
 
   it('일반 업무에는 종류 배지가 없고, 정기 업무·연차에는 있다', () => {
     const task = renderItem(makeTodo());
-    expect(task.container.querySelector('[class*="todo-item__badge--kind"]')).toBeNull();
+    expect(within(task.container).queryByText(/^(일반 업무|정기 업무|연차·휴가)$/)).toBeNull();
     cleanup();
 
     const routine = renderItem(makeTodo({ kind: 'routine' }));

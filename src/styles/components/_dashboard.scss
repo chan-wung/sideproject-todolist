@@ -105,14 +105,6 @@
     gap: rem(6);
   }
 
-  &__cat {
-    padding: rem(2) rem(8);
-    color: var(--color-main);
-    background: var(--color-main-10);
-    border-radius: 100px;
-    @include font(11, "Bold");
-  }
-
   &__line-txt {
     flex: 1;
     min-width: 0;

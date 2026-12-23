@@ -182,22 +182,6 @@ dialog.recurrence-modal {
     gap: rem(6);
   }
 
-  &__badge {
-    padding: rem(3) rem(9);
-    color: var(--txt-color-base);
-    background: var(--color-tab-bg);
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    border-radius: 100px;
-    @include font(11, "Medium");
-
-    &--freq   { color: var(--color-main); background: var(--color-main-10); }
-    &--high   { color: var(--color-on-accent); background: var(--color-danger); }
-    &--medium { color: var(--txt-color-tit); background: var(--color-sub); }
-    &--low    { color: var(--color-on-accent); background: var(--color-success); }
-    &--cat    { color: var(--color-on-accent); background: var(--color-main); }
-    &--ended  { color: var(--color-on-accent); background: var(--txt-color-base); }
-  }
-
   &__upcoming {
     color: var(--txt-color-base);
     @include font(12);

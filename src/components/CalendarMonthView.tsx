@@ -2,6 +2,7 @@ import { WEEKDAYS } from '../hooks/useCalendarMonth';
 import type { MonthLayout } from '../utils/calendar';
 import { itemClass, weekendMod } from '../utils/calendarClass';
 import { cx } from '../utils/classNames';
+import Badge from './Badge';
 
 interface Props {
   layout: MonthLayout;
@@ -45,7 +46,7 @@ export default function CalendarMonthView({ layout, month, today, selected, onSe
                 >
                   <span className="calendar__num">{day}</span>
                   {extra > 0 && <span className="calendar__more">+{extra}</span>}
-                  {count > 0 && <span className="calendar__count" aria-hidden="true">{count}</span>}
+                  {count > 0 && <Badge tone="main" className="calendar__count">{count}</Badge>}
                 </button>
               );
             })}

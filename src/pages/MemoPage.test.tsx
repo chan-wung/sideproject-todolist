@@ -67,7 +67,7 @@ describe('MemoPage', () => {
 
   it('연결된 할 일이 있는 메모에는 개수를 표시한다', () => {
     const { list } = setup();
-    expect(within(list()).getByLabelText('연결된 할 일 1개')).toBeTruthy();
+    expect(within(list()).getByRole('button', { name: /연결된 할 일 1개/ })).toBeTruthy(); // 메모 버튼 이름에 개수가 함께 읽힌다
   });
 
   it('제목과 내용을 고치면 그 메모만 바꿔 저장한다', () => {

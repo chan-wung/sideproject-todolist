@@ -1,7 +1,8 @@
 import { memo, useState } from 'react';
-import { PRIORITY_LABEL, FREQUENCY_LABEL, KIND_LABEL, LEAVE_TYPE_LABEL } from '../constants/labels';
+import { FREQUENCY_LABEL, LEAVE_TYPE_LABEL } from '../constants/labels';
 import type { Todo, TodoUpdates, RecurrenceFrequency } from '../types/todo';
 import type { Memo } from '../types/memo';
+import Badge, { KindBadge, PriorityBadge } from './Badge';
 import ConfirmModal from './ConfirmModal';
 import TodoItemEditForm from './TodoItemEditForm';
 import TodoItemMenu from './TodoItemMenu';
@@ -148,24 +149,18 @@ function TodoItem({ todo, manualSort, onMoveUp, onMoveDown, selectionMode, isSel
         </div>
         <div className="todo-item__meta">
           {/* 연차·휴가는 우선순위·프로젝트를 쓰지 않으므로, 프로젝트 자리에 연차 종류를 보여 준다 */}
-          {!isLeave && (
-            <span className={`todo-item__badge todo-item__badge--${todo.priority}`}>
-              {PRIORITY_LABEL[todo.priority]}
-            </span>
-          )}
+          {!isLeave && <PriorityBadge priority={todo.priority} />}
           {isLeave ? (
-            <span className="todo-item__category">{LEAVE_TYPE_LABEL[leaveTypeOf(todo.text)]}</span>
+            <Badge tone="main">{LEAVE_TYPE_LABEL[leaveTypeOf(todo.text)]}</Badge>
           ) : todo.category && (
-            <span className="todo-item__category">{todo.category}</span>
+            <Badge tone="main">{todo.category}</Badge>
           )}
           {(todo.seriesId || (todo.recurrence && todo.recurrence !== 'none')) && (
-            <span className="todo-item__badge todo-item__badge--recurrence">
+            <Badge>
               <RepeatIcon className="ico-text" />{todo.seriesId ? '반복' : FREQUENCY_LABEL[todo.recurrence as RecurrenceFrequency]}
-            </span>
+            </Badge>
           )}
-          {kind !== 'task' && (
-            <span className={`todo-item__badge todo-item__badge--kind-${kind}`}>{KIND_LABEL[kind]}</span>
-          )}
+          {kind !== 'task' && <KindBadge kind={kind} />}
           {!isLeave && linkedMemos.map(m => (
             <button
               key={m.id}
@@ -188,7 +183,7 @@ function TodoItem({ todo, manualSort, onMoveUp, onMoveDown, selectionMode, isSel
           )}
           {total > 0 && (
             <div className="todo-item__sub-meta">
-              <span className="todo-item__sub-progress">진행도 {done}/{total}</span>
+              <Badge>진행도 {done}/{total}</Badge>
               <button
                 type="button"
                 className="todo-item__sub-toggle"

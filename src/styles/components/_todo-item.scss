@@ -98,29 +98,6 @@
     gap: rem(6);
   }
 
-  &__badge {
-    padding: rem(3) rem(9);
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    border-radius: 100px;
-    @include font(11, "Bold");
-
-    &--high        { color: var(--color-on-accent); background: var(--color-danger); }
-    &--medium      { color: var(--txt-color-tit); background: var(--color-sub); }
-    &--low         { color: var(--color-on-accent); background: var(--color-success); }
-    &--recurrence  { color: var(--color-main); background: var(--color-main-10); }
-    &--kind-routine { color: var(--color-main); background: var(--color-main-5); }
-    &--kind-leave   { color: var(--txt-color-tit); background: var(--color-tab-bg); }
-  }
-
-  &__category {
-    padding: rem(3) rem(9);
-    color: var(--color-on-accent);
-    background: var(--color-main);
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    border-radius: 100px;
-    @include font(11, "Medium");
-  }
-
   &__sub-meta {
     margin-left: auto;
     display: flex;
@@ -447,16 +424,6 @@
   }
 
   // ── 서브태스크 ──────────────────────────────────
-  &__sub-progress {
-    flex-shrink: 0;
-    padding: rem(2) rem(8);
-    color: var(--color-main);
-    background: transparent;
-    border: 1px solid var(--color-main);
-    border-radius: 12px;
-    @include font(11, "Bold");
-  }
-
   &__sub-toggle {
     flex-shrink: 0;
     padding: rem(2) rem(8);

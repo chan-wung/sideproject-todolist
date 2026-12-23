@@ -137,12 +137,12 @@ exports[`TodoItem > 렌더 스냅샷 > 기본 보기 모드 1`] = `
         class="todo-item__meta"
       >
         <span
-          class="todo-item__badge todo-item__badge--medium"
+          class="badge badge--warning"
         >
           보통
         </span>
         <span
-          class="todo-item__category"
+          class="badge badge--main"
         >
           업무
         </span>
@@ -359,12 +359,12 @@ exports[`TodoItem > 렌더 스냅샷 > 기한 초과 1`] = `
         class="todo-item__meta"
       >
         <span
-          class="todo-item__badge todo-item__badge--high"
+          class="badge badge--danger"
         >
           높음
         </span>
         <span
-          class="todo-item__category"
+          class="badge badge--main"
         >
           업무
         </span>
@@ -694,12 +694,12 @@ exports[`TodoItem > 렌더 스냅샷 > 더보기 메뉴 열림 1`] = `
         class="todo-item__meta"
       >
         <span
-          class="todo-item__badge todo-item__badge--medium"
+          class="badge badge--warning"
         >
           보통
         </span>
         <span
-          class="todo-item__category"
+          class="badge badge--main"
         >
           업무
         </span>
@@ -976,12 +976,12 @@ exports[`TodoItem > 렌더 스냅샷 > 선택 모드(선택됨) + 수동 정렬 
         class="todo-item__meta"
       >
         <span
-          class="todo-item__badge todo-item__badge--medium"
+          class="badge badge--warning"
         >
           보통
         </span>
         <span
-          class="todo-item__category"
+          class="badge badge--main"
         >
           업무
         </span>
@@ -1199,12 +1199,12 @@ exports[`TodoItem > 렌더 스냅샷 > 완료 + 고정 1`] = `
         class="todo-item__meta"
       >
         <span
-          class="todo-item__badge todo-item__badge--medium"
+          class="badge badge--warning"
         >
           보통
         </span>
         <span
-          class="todo-item__category"
+          class="badge badge--main"
         >
           업무
         </span>
@@ -2027,17 +2027,17 @@ exports[`TodoItem > 렌더 스냅샷 > 하위 항목 + 연결 메모 + 반복 �
         class="todo-item__meta"
       >
         <span
-          class="todo-item__badge todo-item__badge--medium"
+          class="badge badge--warning"
         >
           보통
         </span>
         <span
-          class="todo-item__category"
+          class="badge badge--main"
         >
           업무
         </span>
         <span
-          class="todo-item__badge todo-item__badge--recurrence"
+          class="badge"
         >
           <svg
             aria-hidden="true"
@@ -2115,7 +2115,7 @@ exports[`TodoItem > 렌더 스냅샷 > 하위 항목 + 연결 메모 + 반복 �
           class="todo-item__sub-meta"
         >
           <span
-            class="todo-item__sub-progress"
+            class="badge"
           >
             진행도 
             1
@@ -2746,17 +2746,17 @@ exports[`TodoItem > 렌더 스냅샷 > 하위 항목 접힘 + 레거시 반복 �
         class="todo-item__meta"
       >
         <span
-          class="todo-item__badge todo-item__badge--low"
+          class="badge badge--success"
         >
           낮음
         </span>
         <span
-          class="todo-item__category"
+          class="badge badge--main"
         >
           업무
         </span>
         <span
-          class="todo-item__badge todo-item__badge--recurrence"
+          class="badge"
         >
           <svg
             aria-hidden="true"
@@ -2808,7 +2808,7 @@ exports[`TodoItem > 렌더 스냅샷 > 하위 항목 접힘 + 레거시 반복 �
           class="todo-item__sub-meta"
         >
           <span
-            class="todo-item__sub-progress"
+            class="badge"
           >
             진행도 
             1

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Todo, CompletionLogEntry } from '../types/todo';
+import Badge from '../components/Badge';
 import EmptyState from '../components/EmptyState';
 import PageHead from '../components/PageHead';
 import { useDayChange } from '../hooks/useDayChange';
@@ -33,7 +34,7 @@ function TodoLine({ todo, note }: { todo: DashboardTodo; note: string }) {
   const showCategory = todo.category && todo.category !== '기본';
   return (
     <li className="dashboard__line">
-      {showCategory && <span className="dashboard__cat">{todo.category}</span>}
+      {showCategory && <Badge tone="main">{todo.category}</Badge>}
       <span className="dashboard__line-txt">{todo.text}</span>
       <span className="dashboard__line-note">{note}</span>
     </li>
@@ -159,7 +160,7 @@ export default function DashboardPage({ todos, completionLog }: Props) {
               <ul className="dashboard__list">
                 {stats.leaveThisWeek.map(l => (
                   <li key={`${l.date}|${l.text}`} className="dashboard__line">
-                    <span className="dashboard__cat">{formatMonthDayWeekday(l.date)}</span>
+                    <Badge>{formatMonthDayWeekday(l.date)}</Badge>
                     <span className="dashboard__line-txt">{l.text}</span>
                   </li>
                 ))}

@@ -181,6 +181,7 @@ src/
 ├─ components/          UI 컴포넌트
 │  ├─ TodoItem.tsx      할 일 카드 (편집 폼·하위 항목·더보기 메뉴는 TodoItem*.tsx로 분리)
 │  ├─ *Modal.tsx        <dialog> 기반 모달들
+│  ├─ SegmentedControl / Badge / EmptyState / FieldError / Notice   여러 화면이 같이 쓰는 부품
 │  └─ icons.tsx         인라인 SVG 아이콘
 ├─ hooks/               상태·동작 훅
 │  ├─ useTodos.ts       할 일 상태, 필터·정렬, 실행취소, 완료 이력

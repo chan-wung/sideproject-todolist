@@ -1,8 +1,8 @@
 // =============================================
-// BACKUP REMINDER (백업 알림 배너)
+// NOTICE (화면에 남아 있는 안내 띠: 백업 알림, 저장 문제, 새 버전, 주간보고 안내)
 // =============================================
 
-.backup-reminder {
+.notice {
   margin-bottom: rem(16);
   padding: rem(12) rem(16);
   display: flex;
@@ -12,6 +12,19 @@
   background: var(--color-main-5);
   border: 1px solid var(--color-main-20);
   border-radius: 16px;
+
+  // 데이터를 잃을 수 있는 문제
+  &--danger {
+    background: color-mix(in srgb, var(--color-danger) 6%, transparent);
+    border-color: var(--color-danger);
+  }
+
+  // 카드 안에 넣을 때 (간격은 카드가 정한다)
+  &--inline {
+    margin-bottom: 0;
+    padding: rem(12) rem(14);
+    border-radius: 8px;
+  }
 
   &__txt {
     flex: 1;
@@ -28,7 +41,7 @@
   }
 
   &__btn {
-    height: rem(34);
+    height: rem(44);
     padding: 0 rem(14);
     color: var(--txt-color-base);
     background: var(--color-white);
@@ -40,6 +53,8 @@
 
     &:hover {
       border-color: var(--color-main);
+
+      .notice--danger & { border-color: var(--color-danger); }
     }
 
     &:focus-visible {
@@ -49,8 +64,13 @@
 
     &--main {
       color: var(--color-on-accent);
-      background: var(--color-main);
-      border-color: var(--color-main);
+      background: var(--color-main-fill);
+      border-color: var(--color-main-fill);
+
+      .notice--danger & {
+        background: var(--color-danger);
+        border-color: var(--color-danger);
+      }
 
       &:hover {
         opacity: 0.9;

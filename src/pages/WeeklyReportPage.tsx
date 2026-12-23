@@ -3,6 +3,7 @@ import type { Todo, CompletionLogEntry } from '../types/todo';
 import { useDayChange } from '../hooks/useDayChange';
 import { usePersistentState } from '../hooks/usePersistentState';
 import EmptyState from '../components/EmptyState';
+import Notice, { NoticeButton } from '../components/Notice';
 import PeriodNav from '../components/PeriodNav';
 import PageHead from '../components/PageHead';
 import { formatReportDate, startOfWeek, todayStr } from '../utils/date';
@@ -96,29 +97,27 @@ export default function WeeklyReportPage({ todos, completionLog, onCopy, drafts,
           />
 
           {hasUnreportedLastWeek && (
-            <aside className="weekly-report__reminder" role="status">
+            <Notice inline>
               지난주 보고할 내용이 아직 복사되지 않았습니다. 지난주로 이동해 내용을 확인하고 텍스트 복사를 눌러 주세요.
-            </aside>
+            </Notice>
           )}
 
           {missing && edited !== null && missingBlocks.length > 0 && (
-            <aside className="weekly-report__missing" role="status">
-              <p className="weekly-report__missing-txt">
-                직접 고친 글에 없는 완료 항목이 {missingBlocks.length}개 있습니다.
-              </p>
+            <Notice
+              inline
+              actions={
+                <NoticeButton onClick={() => onSaveDraft(weekStart, mergeMissingBlocks(edited, missing), report.text)}>
+                  빠진 항목 넣기
+                </NoticeButton>
+              }
+            >
+              <p>직접 고친 글에 없는 완료 항목이 {missingBlocks.length}개 있습니다.</p>
               <ul className="weekly-report__missing-list">
                 {missingBlocks.map(block => (
                   <li key={block} className="weekly-report__missing-item">{block.split('\n')[0]}</li>
                 ))}
               </ul>
-              <button
-                type="button"
-                className="btn btn--outline-gray weekly-report__missing-btn"
-                onClick={() => onSaveDraft(weekStart, mergeMissingBlocks(edited, missing), report.text)}
-              >
-                빠진 항목 넣기
-              </button>
-            </aside>
+            </Notice>
           )}
 
           {report.isEmpty && edited === null && (

@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react';
 import type { Todo } from '../types/todo';
+import FieldError from './FieldError';
+import { fieldErrorProps, useFieldErrors } from '../hooks/useFieldErrors';
 import { ArrowDownIcon, ArrowUpIcon, CheckIcon, CloseIcon, DragHandleIcon, EditIcon } from './icons';
 import { cx } from '../utils/classNames';
 import { isImeComposing } from '../utils/ime';
@@ -16,6 +18,8 @@ interface Props {
   onReorderSubtasks: (todoId: string, fromIndex: number, toIndex: number) => void;
 }
 
+const EMPTY_TEXT = '하위 항목 내용을 입력해 주세요.';
+
 // 할 일 카드의 하위 항목 목록(체크·수정·삭제·드래그 정렬)과 추가 입력
 export default function TodoItemSubtasks({ todo, subText: outerSubText, onSubTextChange, onAddSubtask, onToggleSubtask, onDeleteSubtask, onUpdateSubtask, onReorderSubtasks }: Props) {
   const [localSubText, setLocalSubText] = useState('');
@@ -26,9 +30,12 @@ export default function TodoItemSubtasks({ todo, subText: outerSubText, onSubTex
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const dragFromRef = useRef<number | null>(null);
   const total = (todo.subtasks ?? []).length;
+  const { ref: addRef, errors: addErrors, show: showAddError, clear: clearAddError } = useFieldErrors<'text', HTMLDivElement>();
+  const { ref: editRef, errors: editErrors, show: showEditError, clear: clearEditError } = useFieldErrors<'text', HTMLDivElement>();
+  const addId = `todo-sub-add-${todo.id}`;
 
   function handleAddSubtask() {
-    if (!subText.trim()) return;
+    if (showAddError({ text: subText.trim() ? undefined : EMPTY_TEXT })) return;
     onAddSubtask(todo.id, subText);
     setSubText('');
   }
@@ -39,7 +46,7 @@ export default function TodoItemSubtasks({ todo, subText: outerSubText, onSubTex
   }
 
   function handleSaveSubEdit(subId: string) {
-    if (!editSubText.trim()) return;
+    if (showEditError({ text: editSubText.trim() ? undefined : EMPTY_TEXT })) return;
     onUpdateSubtask(todo.id, subId, editSubText);
     setEditingSubId(null);
   }
@@ -66,28 +73,33 @@ export default function TodoItemSubtasks({ todo, subText: outerSubText, onSubTex
             onDragEnd={(e) => { e.stopPropagation(); setDragOverIndex(null); dragFromRef.current = null; }}
           >
             {editingSubId === sub.id ? (
-              <div className="todo-item__sub-edit">
-                <input
-                  className="todo-item__edit-field todo-item__edit-field--sm"
-                  type="text"
-                  aria-label="하위 항목 수정"
-                  value={editSubText}
-                  onChange={e => setEditSubText(e.target.value)}
-                  onKeyDown={e => {
-                    if (isImeComposing(e)) return;
-                    if (e.key === 'Enter') handleSaveSubEdit(sub.id);
-                    if (e.key === 'Escape') setEditingSubId(null);
-                  }}
-                  autoFocus
-                />
-                <button type="button" className="todo-item__btn-sub-action todo-item__btn-sub-action--save" onClick={() => handleSaveSubEdit(sub.id)} aria-label="저장">
-                  <CheckIcon />
-                  <span className="screen-out">저장</span>
-                </button>
-                <button type="button" className="todo-item__btn-sub-action todo-item__btn-sub-action--cancel" onClick={() => setEditingSubId(null)} aria-label="취소">
-                  <CloseIcon />
-                  <span className="screen-out">취소</span>
-                </button>
+              <div className="todo-item__sub-edit" ref={editRef}>
+                <div className="todo-item__sub-edit-row">
+                  <input
+                    id={`todo-sub-edit-${sub.id}`}
+                    className="todo-item__edit-field todo-item__edit-field--sm"
+                    type="text"
+                    aria-label="하위 항목 수정"
+                    {...fieldErrorProps(`todo-sub-edit-${sub.id}`, editErrors.text)}
+                    value={editSubText}
+                    onChange={e => { setEditSubText(e.target.value); clearEditError(); }}
+                    onKeyDown={e => {
+                      if (isImeComposing(e)) return;
+                      if (e.key === 'Enter') handleSaveSubEdit(sub.id);
+                      if (e.key === 'Escape') setEditingSubId(null);
+                    }}
+                    autoFocus
+                  />
+                  <button type="button" className="todo-item__btn-sub-action todo-item__btn-sub-action--save" onClick={() => handleSaveSubEdit(sub.id)} aria-label="저장">
+                    <CheckIcon />
+                    <span className="screen-out">저장</span>
+                  </button>
+                  <button type="button" className="todo-item__btn-sub-action todo-item__btn-sub-action--cancel" onClick={() => setEditingSubId(null)} aria-label="취소">
+                    <CloseIcon />
+                    <span className="screen-out">취소</span>
+                  </button>
+                </div>
+                <FieldError id={`todo-sub-edit-${sub.id}`} text={editErrors.text} />
               </div>
             ) : (
               <>
@@ -128,7 +140,7 @@ export default function TodoItemSubtasks({ todo, subText: outerSubText, onSubTex
                 <button
                   type="button"
                   className="todo-item__btn-sub-edit"
-                  onClick={() => { setEditingSubId(sub.id); setEditSubText(sub.text); }}
+                  onClick={() => { setEditingSubId(sub.id); setEditSubText(sub.text); clearEditError(); }}
                   aria-label="하위 항목 수정"
                 >
                   <EditIcon />
@@ -147,20 +159,24 @@ export default function TodoItemSubtasks({ todo, subText: outerSubText, onSubTex
           </div>
         ))}
       </div>
-      <div className="todo-item__sub-add">
+      <div className="todo-item__sub-add" ref={addRef}>
         <input
+          id={addId}
           className="todo-item__sub-add-field"
           aria-label="새 하위 항목 내용"
+          {...fieldErrorProps(addId, addErrors.text)}
           type="text"
           placeholder="하위 항목 추가"
           value={subText}
-          onChange={e => setSubText(e.target.value)}
+          onChange={e => { setSubText(e.target.value); clearAddError(); }}
           onKeyDown={handleSubtaskKeyDown}
+          onBlur={() => clearAddError()} // 꼭 채워야 하는 칸이 아니므로, 쓰지 않고 떠나면 안내도 거둔다
         />
         <button className="todo-item__sub-add-btn" type="button" onClick={handleAddSubtask} aria-label="하위 항목 추가">
           <span className="screen-out">추가</span>
         </button>
       </div>
+      <FieldError id={addId} text={addErrors.text} />
     </>
   );
 }

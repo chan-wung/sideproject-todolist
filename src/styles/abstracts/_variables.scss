@@ -124,6 +124,14 @@ $tbl_border: 1px solid $border_color;
   --color-border: #{$border_color};
   --color-danger: #{$red};
   --color-success: #{$green};
+
+  /* 배지·오류 문구의 글자색: 카드 배경 위에서 대비 4.5:1 이상이 되게 위 색을 진하게 맞춘 값 */
+  --color-main-text: #0057E0;
+  --color-danger-text: #C92A2A;
+  --color-warning-text: #8A5B00;
+  --color-success-text: #0B7A3F;
+  --color-neutral-text: #{$default-color};
+
   --color-sunday: #{$red};   /* 달력 일요일 */
   --color-saturday: #{$blue}; /* 달력 토요일 */
 
@@ -139,5 +147,6 @@ $tbl_border: 1px solid $border_color;
   --color-main: #5AA0FF; --main-color: #5AA0FF;
   --color-main-5: #0D1F3A; --color-main-10: #122850; --color-main-20: #1A3D78;
   --color-tab-bg: rgba(255, 255, 255, 0.08); --color-tab-active-bg: #2C2C2E;
+  --color-main-text: #7DB4FF; --color-danger-text: #FF7B7B; --color-warning-text: #FFC94D; --color-success-text: #4CD08A; --color-neutral-text: #C4C9D0;
   --color-sunday: #FF6B6B; --color-saturday: #5AB8FF;
 }

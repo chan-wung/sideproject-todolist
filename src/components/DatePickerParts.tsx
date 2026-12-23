@@ -1,6 +1,7 @@
 import type { KeyboardEvent, ReactNode, RefObject } from 'react';
 import { WEEKDAYS } from '../hooks/useCalendarMonth';
 import { CalendarIcon, ClearIcon } from './icons';
+import { cx } from '../utils/classNames';
 
 // DatePicker(날짜 하나)와 DateRangePicker(기간)가 같이 쓰는 마크업 조각.
 // block은 클래스 접두사(`date-picker` / `date-range-picker`)라 BEM 클래스 이름은 각 선택기 그대로 나온다.
@@ -17,9 +18,14 @@ interface TriggerProps {
   /** Esc로 닫은 뒤 포커스를 돌려받을 입력 버튼 */
   buttonRef?: RefObject<HTMLButtonElement>;
   'aria-labelledby'?: string;
+  /** 이 칸 아래에 보이는 오류 문구(FieldError)의 id. 주면 오류 상태로 표시한다 */
+  errorId?: string;
 }
 
-export function PickerTrigger({ block, isOpen, onToggle, value, hasValue, onClear, buttonRef, 'aria-labelledby': ariaLabelledby }: TriggerProps) {
+export function PickerTrigger({ block, isOpen, onToggle, value, hasValue, onClear, buttonRef, 'aria-labelledby': ariaLabelledby, errorId }: TriggerProps) {
+  // aria-labelledby를 쓰면 버튼 이름이 칸 이름으로 바뀌어 고른 날짜가 읽히지 않으므로, 날짜는 설명으로 이어 읽게 한다
+  const valueId = ariaLabelledby ? `${ariaLabelledby}-value` : undefined;
+
   return (
     <div className={`${block}__trigger-wrap`}>
       <button
@@ -30,8 +36,10 @@ export function PickerTrigger({ block, isOpen, onToggle, value, hasValue, onClea
         aria-expanded={isOpen}
         aria-haspopup="dialog"
         aria-labelledby={ariaLabelledby}
+        aria-describedby={cx(valueId ?? '', errorId ?? '') || undefined}
+        data-invalid={errorId ? true : undefined}
       >
-        <span className={`${block}__value`}>{value}</span>
+        <span className={`${block}__value`} id={valueId}>{value}</span>
       </button>
       <div className={`${block}__actions`}>
         {hasValue && (

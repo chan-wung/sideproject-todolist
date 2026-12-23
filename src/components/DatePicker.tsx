@@ -11,9 +11,11 @@ interface Props {
   placeholder?: string;
   className?: string;
   'aria-labelledby'?: string;
+  /** 이 칸 아래에 보이는 오류 문구(FieldError)의 id. 주면 오류 상태로 표시한다 */
+  errorId?: string;
 }
 
-export default function DatePicker({ value, onChange, placeholder = '마감일 선택', className = '', 'aria-labelledby': ariaLabelledby }: Props) {
+export default function DatePicker({ value, onChange, placeholder = '마감일 선택', className = '', 'aria-labelledby': ariaLabelledby, errorId }: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -71,6 +73,7 @@ export default function DatePicker({ value, onChange, placeholder = '마감일 �
         onClear={handleClear}
         buttonRef={triggerRef}
         aria-labelledby={ariaLabelledby}
+        errorId={errorId}
       />
 
       {isOpen && (

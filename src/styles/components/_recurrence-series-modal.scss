@@ -71,14 +71,15 @@ dialog.recurrence-modal {
   }
 
   &__add-row {
-    display: flex;
-    gap: rem(8);
-
     &--fields {
+      display: flex;
       flex-wrap: wrap;
+      align-items: flex-start; // 한 칸 아래에만 오류 문구가 붙어도 옆 칸이 늘어나지 않는다
+      gap: rem(8);
     }
 
     &--submit {
+      display: flex;
       justify-content: flex-end;
     }
   }
@@ -256,6 +257,7 @@ dialog.recurrence-modal {
   &__edit-fields {
     display: flex;
     flex-wrap: wrap;
+    align-items: flex-start;
     gap: rem(8);
   }
 

@@ -596,6 +596,9 @@
   &__sub-edit {
     flex: 1;
     min-width: 0;
+  }
+
+  &__sub-edit-row {
     display: flex;
     align-items: center;
     gap: rem(4);

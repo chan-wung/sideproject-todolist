@@ -5,7 +5,9 @@ import { normalizeKind, kindAllowsRecurrence, kindRequiresDate, dueDateLabel } f
 import type { Memo } from '../types/memo';
 import CategoryPickerModal from './CategoryPickerModal';
 import TodoDateField from './TodoDateField';
+import FieldError from './FieldError';
 import { RepeatIcon } from './icons';
+import { fieldErrorProps, useFieldErrors } from '../hooks/useFieldErrors';
 import { isImeComposing } from '../utils/ime';
 
 interface Props {
@@ -28,6 +30,8 @@ export default function TodoItemEditForm({ todo, categories, memos, onSave, onCa
   const [editMemoIds, setEditMemoIds] = useState<string[]>(todo.memoIds ?? []);
   const [editKind, setEditKind] = useState<TodoKind>(normalizeKind(todo.kind));
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const { ref: formRef, errors, show: showErrors, clear: clearErrors } = useFieldErrors<'text', HTMLDivElement>();
+  const textId = `todo-edit-text-${todo.id}`;
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -42,7 +46,8 @@ export default function TodoItemEditForm({ todo, categories, memos, onSave, onCa
   const isLeave = editKind === 'leave';
 
   function handleSave() {
-    if (!editText.trim() || kindNeedsDate) return;
+    if (kindNeedsDate) return; // 이유는 버튼 위 안내로 이미 보여 주고 있다
+    if (showErrors({ text: editText.trim() ? undefined : '할 일 내용을 입력해 주세요.' })) return;
     // 연차는 하루 기준이라 시작일을 지운다. 새로 반복을 지정하는 경우도 마감일 기준이라 쓰지 않는다.
     const usesStart = editKind !== 'leave' && !(kindAllowsRecurrence(editKind) && editRecurrence && editRecurrence !== 'none');
     onSave({
@@ -68,17 +73,20 @@ export default function TodoItemEditForm({ todo, categories, memos, onSave, onCa
 
   return (
     <div id={`todo-item-${todo.id}`} className={`todo-item todo-item--${todo.priority} todo-item--editing`}>
-      <div className="todo-item__edit-wrap">
+      <div className="todo-item__edit-wrap" ref={formRef}>
         <div className="todo-item__edit-main">
           <textarea
             ref={inputRef}
+            id={textId}
             className="todo-item__edit-field todo-item__edit-field--textarea"
             aria-label="할 일 내용 수정"
+            {...fieldErrorProps(textId, errors.text)}
             value={editText}
-            onChange={e => setEditText(e.target.value)}
+            onChange={e => { setEditText(e.target.value); clearErrors('text'); }}
             onKeyDown={handleKeyDown}
             rows={3}
           />
+          <FieldError id={textId} text={errors.text} />
         </div>
         <div className="todo-item__edit-row">
           <div className="todo-item__edit-group">

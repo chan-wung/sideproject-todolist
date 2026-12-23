@@ -1,4 +1,6 @@
 import { useId, useRef, useState } from 'react';
+import FieldError from './FieldError';
+import { fieldErrorProps, useFieldErrors } from '../hooks/useFieldErrors';
 import { useModalDialog } from '../hooks/useModalDialog';
 
 interface Props {
@@ -13,6 +15,8 @@ const CUSTOM = '__custom__';
 export default function CategoryPickerModal({ categories, value, onApply, onClose }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const customId = useId();
+  const { ref: listRef, errors, show: showErrors, clear: clearErrors } = useFieldErrors<'custom', HTMLUListElement>();
   const isPreset = categories.includes(value);
   const [selected, setSelected] = useState(isPreset ? value : CUSTOM);
   const [customText, setCustomText] = useState(isPreset ? '' : value);
@@ -21,7 +25,7 @@ export default function CategoryPickerModal({ categories, value, onApply, onClos
 
   function handleApply() {
     const next = selected === CUSTOM ? customText.trim() : selected;
-    if (!next) return;
+    if (showErrors({ custom: next ? undefined : '프로젝트 이름을 입력해 주세요.' })) return;
     onApply(next);
     onClose();
   }
@@ -36,7 +40,7 @@ export default function CategoryPickerModal({ categories, value, onApply, onClos
           </button>
         </div>
         <div className="category-picker-modal__body">
-          <ul className="category-picker-modal__list">
+          <ul className="category-picker-modal__list" ref={listRef}>
             {categories.map(c => (
               <li key={c}>
                 <label className="form-chk form-chk--radio">
@@ -44,7 +48,7 @@ export default function CategoryPickerModal({ categories, value, onApply, onClos
                     type="radio"
                     name="category-picker"
                     checked={selected === c}
-                    onChange={() => setSelected(c)}
+                    onChange={() => { setSelected(c); clearErrors(); }}
                   />
                   <span className="form-chk__text">{c}</span>
                 </label>
@@ -62,13 +66,17 @@ export default function CategoryPickerModal({ categories, value, onApply, onClos
               </label>
               <input
                 type="text"
+                id={customId}
                 className="category-picker-modal__custom-field"
+                aria-label="새 프로젝트 이름"
+                {...fieldErrorProps(customId, errors.custom)}
                 placeholder="새 프로젝트"
                 value={customText}
-                onChange={e => { setCustomText(e.target.value); setSelected(CUSTOM); }}
+                onChange={e => { setCustomText(e.target.value); setSelected(CUSTOM); clearErrors(); }}
                 onFocus={() => setSelected(CUSTOM)}
                 autoComplete="off"
               />
+              <FieldError id={customId} text={errors.custom} />
             </li>
           </ul>
         </div>

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { fieldErrorProps, useFieldErrors } from '../hooks/useFieldErrors';
 import { useModalDialog } from '../hooks/useModalDialog';
 import { PRIORITY_LABEL, PRIORITY_OPTIONS, FREQUENCY_LABEL, FREQUENCY_OPTIONS, KIND_LABEL, KIND_OPTIONS } from '../constants/labels';
 import type { Todo, RecurrenceSeries, RecurrenceFrequency, TodoKind } from '../types/todo';
@@ -6,6 +7,7 @@ import { normalizeKind, kindAllowsRecurrence } from '../utils/kind';
 import { formatDate, todayStr, upcomingOccurrences } from '../utils/date';
 import ConfirmModal from './ConfirmModal';
 import DatePicker from './DatePicker';
+import FieldError from './FieldError';
 import { RepeatIcon } from './icons';
 
 interface SeriesInput {
@@ -42,12 +44,23 @@ const EMPTY_ADD: SeriesInput = {
   kind: 'task',
 };
 
+// 추가·저장에 꼭 필요한데 비어 있는 칸과 그 안내 문구
+function missingFields(form: SeriesInput) {
+  return {
+    text: form.text.trim() ? undefined : '반복할 할 일 내용을 입력해 주세요.',
+    anchorDate: form.anchorDate ? undefined : '기준일을 선택해 주세요.',
+  };
+}
+
 // 반복 시리즈 추가 폼과 인라인 편집 폼이 공유하는 입력 필드 묶음 (주기/기준일/우선순위/프로젝트, 선택적으로 종료일).
-function SeriesFields({ value, onChange, showEndDate }: {
+function SeriesFields({ value, onChange, showEndDate, anchorError }: {
   value: SeriesInput;
   onChange: (patch: Partial<SeriesInput>) => void;
   showEndDate?: boolean;
+  anchorError?: string;
 }) {
+  const anchorId = useId();
+  const endId = useId();
   // 반복할 수 없는 종류(연차·휴가)는 고르지 못하게 한다 (이미 그 종류로 저장된 옛 시리즈만 예외로 보여 준다).
   const kindOptions = KIND_OPTIONS.filter(k => kindAllowsRecurrence(k) || k === value.kind);
 
@@ -73,10 +86,17 @@ function SeriesFields({ value, onChange, showEndDate }: {
           {FREQUENCY_OPTIONS.map(f => <option key={f} value={f}>{FREQUENCY_LABEL[f]}</option>)}
         </select>
       </label>
-      <label className="recurrence-modal__field">
-        <span className="recurrence-modal__field-label">기준일</span>
-        <DatePicker value={value.anchorDate} onChange={v => onChange({ anchorDate: v })} />
-      </label>
+      <div className="recurrence-modal__field">
+        <span className="recurrence-modal__field-label" id={anchorId}>기준일</span>
+        <DatePicker
+          value={value.anchorDate}
+          onChange={v => onChange({ anchorDate: v })}
+          placeholder="기준일 선택"
+          aria-labelledby={anchorId}
+          errorId={anchorError ? `${anchorId}-error` : undefined}
+        />
+        <FieldError id={anchorId} text={anchorError} />
+      </div>
       <label className="recurrence-modal__field">
         <span className="recurrence-modal__field-label">우선순위</span>
         <select
@@ -100,10 +120,10 @@ function SeriesFields({ value, onChange, showEndDate }: {
         />
       </label>
       {showEndDate && (
-        <label className="recurrence-modal__field">
-          <span className="recurrence-modal__field-label">종료일 (선택)</span>
-          <DatePicker value={value.endDate ?? ''} onChange={v => onChange({ endDate: v })} />
-        </label>
+        <div className="recurrence-modal__field">
+          <span className="recurrence-modal__field-label" id={endId}>종료일 (선택)</span>
+          <DatePicker value={value.endDate ?? ''} onChange={v => onChange({ endDate: v })} placeholder="종료일 선택" aria-labelledby={endId} />
+        </div>
       )}
     </>
   );
@@ -112,10 +132,15 @@ function SeriesFields({ value, onChange, showEndDate }: {
 export default function RecurrenceSeriesModal({ isOpen, onClose, seriesList, todos, categories, onAdd, onUpdate, onEnd, onResume, onDelete }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const addTextId = useId();
+  const editTextId = useId();
   const [addForm, setAddForm] = useState<SeriesInput>(EMPTY_ADD);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<SeriesInput>(EMPTY_ADD);
   const [confirm, setConfirm] = useState<{ type: 'end' | 'delete'; id: string } | null>(null);
+
+  const { ref: addRef, errors: addErrors, show: showAddErrors, clear: clearAddErrors } = useFieldErrors<'text' | 'anchorDate'>();
+  const { ref: editRef, errors: editErrors, show: showEditErrors, clear: clearEditErrors } = useFieldErrors<'text' | 'anchorDate', HTMLDivElement>();
 
   const handleBackdropClick = useModalDialog(dialogRef, isOpen, onClose);
 
@@ -124,8 +149,9 @@ export default function RecurrenceSeriesModal({ isOpen, onClose, seriesList, tod
     if (!isOpen) {
       setEditingId(null);
       setAddForm(EMPTY_ADD);
+      clearAddErrors();
     }
-  }, [isOpen]);
+  }, [isOpen, clearAddErrors]);
 
   if (!isOpen) return null;
 
@@ -133,13 +159,14 @@ export default function RecurrenceSeriesModal({ isOpen, onClose, seriesList, tod
 
   function handleAddSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!addForm.text.trim() || !addForm.anchorDate) return;
+    if (showAddErrors(missingFields(addForm))) return;
     onAdd(addForm);
     setAddForm(EMPTY_ADD);
   }
 
   function startEdit(s: RecurrenceSeries) {
     setEditingId(s.id);
+    clearEditErrors();
     setEditForm({
       text: s.text,
       category: s.category,
@@ -152,7 +179,7 @@ export default function RecurrenceSeriesModal({ isOpen, onClose, seriesList, tod
   }
 
   function saveEdit() {
-    if (!editingId || !editForm.text.trim() || !editForm.anchorDate) return;
+    if (!editingId || showEditErrors(missingFields(editForm))) return;
     onUpdate(editingId, {
       text: editForm.text.trim(),
       category: editForm.category.trim() || '기본',
@@ -183,19 +210,26 @@ export default function RecurrenceSeriesModal({ isOpen, onClose, seriesList, tod
           {categories.map(c => <option key={c} value={c} />)}
         </datalist>
 
-        <form className="recurrence-modal__add" onSubmit={handleAddSubmit}>
+        <form className="recurrence-modal__add" ref={addRef} onSubmit={handleAddSubmit}>
           <div className="recurrence-modal__add-row">
             <input
               type="text"
-              className="recurrence-modal__input recurrence-modal__input--text"
+              id={addTextId}
+              className="recurrence-modal__input"
               placeholder="반복할 할 일 내용"
               value={addForm.text}
-              onChange={e => setAddForm(f => ({ ...f, text: e.target.value }))}
+              onChange={e => { setAddForm(f => ({ ...f, text: e.target.value })); clearAddErrors('text'); }}
               aria-label="반복할 할 일 내용"
+              {...fieldErrorProps(addTextId, addErrors.text)}
             />
+            <FieldError id={addTextId} text={addErrors.text} />
           </div>
           <div className="recurrence-modal__add-row recurrence-modal__add-row--fields">
-            <SeriesFields value={addForm} onChange={patch => setAddForm(f => ({ ...f, ...patch }))} />
+            <SeriesFields
+              value={addForm}
+              onChange={patch => { setAddForm(f => ({ ...f, ...patch })); if (patch.anchorDate) clearAddErrors('anchorDate'); }}
+              anchorError={addErrors.anchorDate}
+            />
           </div>
           <div className="recurrence-modal__add-row recurrence-modal__add-row--submit">
             <button type="submit" className="recurrence-modal__add-btn">반복 일정 추가</button>
@@ -219,16 +253,26 @@ export default function RecurrenceSeriesModal({ isOpen, onClose, seriesList, tod
                 return (
                   <li key={s.id} className={`recurrence-modal__item${s.status === 'ended' ? ' recurrence-modal__item--ended' : ''}`}>
                     {isEditing ? (
-                      <div className="recurrence-modal__edit">
-                        <input
-                          type="text"
-                          className="recurrence-modal__input recurrence-modal__input--text"
-                          value={editForm.text}
-                          onChange={e => setEditForm(f => ({ ...f, text: e.target.value }))}
-                          aria-label="반복 일정 내용"
-                        />
+                      <div className="recurrence-modal__edit" ref={editRef}>
+                        <div className="recurrence-modal__field">
+                          <input
+                            type="text"
+                            id={editTextId}
+                            className="recurrence-modal__input"
+                            value={editForm.text}
+                            onChange={e => { setEditForm(f => ({ ...f, text: e.target.value })); clearEditErrors('text'); }}
+                            aria-label="반복 일정 내용"
+                            {...fieldErrorProps(editTextId, editErrors.text)}
+                          />
+                          <FieldError id={editTextId} text={editErrors.text} />
+                        </div>
                         <div className="recurrence-modal__edit-fields">
-                          <SeriesFields value={editForm} onChange={patch => setEditForm(f => ({ ...f, ...patch }))} showEndDate />
+                          <SeriesFields
+                            value={editForm}
+                            onChange={patch => { setEditForm(f => ({ ...f, ...patch })); if (patch.anchorDate) clearEditErrors('anchorDate'); }}
+                            showEndDate
+                            anchorError={editErrors.anchorDate}
+                          />
                         </div>
                         <div className="recurrence-modal__edit-actions">
                           <button type="button" className="recurrence-modal__btn recurrence-modal__btn--primary" onClick={saveEdit}>저장</button>

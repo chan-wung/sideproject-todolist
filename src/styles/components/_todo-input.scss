@@ -124,11 +124,6 @@
       outline: none;
     }
 
-    &--error {
-      border-color: var(--color-danger);
-      &:focus { border-color: var(--color-danger); }
-    }
-
     &--textarea {
       height: auto;
       min-height: rem(60);

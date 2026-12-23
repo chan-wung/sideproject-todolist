@@ -410,7 +410,7 @@ describe('TodoItem', () => {
       expect(input.value).toBe('');
     });
 
-    it('추가 버튼으로도 추가하며, 빈 입력은 무시한다', () => {
+    it('추가 버튼으로도 추가하며, 빈 입력은 추가하지 않는다', () => {
       const { getByPlaceholderText, getByLabelText, handlers } = setup();
       fireEvent.click(getByLabelText('하위 항목 추가'));
       expect(handlers.onAddSubtask).not.toHaveBeenCalled();

@@ -24,7 +24,8 @@ exports[`TodoItem > 렌더 스냅샷 > 기본 보기 모드 1`] = `
             <span
               class="screen-out"
             >
-              완료 여부
+              완료: 
+              보고서 작성
             </span>
           </span>
         </label>
@@ -244,7 +245,8 @@ exports[`TodoItem > 렌더 스냅샷 > 기한 초과 1`] = `
             <span
               class="screen-out"
             >
-              완료 여부
+              완료: 
+              보고서 작성
             </span>
           </span>
         </label>
@@ -465,7 +467,8 @@ exports[`TodoItem > 렌더 스냅샷 > 더보기 메뉴 열림 1`] = `
             <span
               class="screen-out"
             >
-              완료 여부
+              완료: 
+              보고서 작성
             </span>
           </span>
         </label>
@@ -792,7 +795,8 @@ exports[`TodoItem > 렌더 스냅샷 > 선택 모드(선택됨) + 수동 정렬 
         <span
           class="screen-out"
         >
-          선택
+          선택: 
+          보고서 작성
         </span>
       </span>
     </label>
@@ -856,7 +860,8 @@ exports[`TodoItem > 렌더 스냅샷 > 선택 모드(선택됨) + 수동 정렬 
             <span
               class="screen-out"
             >
-              완료 여부
+              완료: 
+              보고서 작성
             </span>
           </span>
         </label>
@@ -1077,7 +1082,8 @@ exports[`TodoItem > 렌더 스냅샷 > 완료 + 고정 1`] = `
             <span
               class="screen-out"
             >
-              완료 여부
+              완료: 
+              보고서 작성
             </span>
           </span>
         </label>
@@ -1893,7 +1899,8 @@ exports[`TodoItem > 렌더 스냅샷 > 하위 항목 + 연결 메모 + 반복 �
             <span
               class="screen-out"
             >
-              완료 여부
+              완료: 
+              보고서 작성
             </span>
           </span>
         </label>
@@ -2610,7 +2617,8 @@ exports[`TodoItem > 렌더 스냅샷 > 하위 항목 접힘 + 레거시 반복 �
             <span
               class="screen-out"
             >
-              완료 여부
+              완료: 
+              보고서 작성
             </span>
           </span>
         </label>

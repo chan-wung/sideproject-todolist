@@ -1,15 +1,23 @@
 // =============================================
-// FORM-CHK : 체크박스
+// FORM-CHK : 체크박스·라디오
 // =============================================
 
 .form-chk {
   margin-top: 4px;
   display: inline-flex;
+  position: relative;
   cursor: pointer;
 
+  // 네모·동그라미는 글자 앞 ::before로 그리고, 실제 입력 칸은 눈에만 보이지 않게 한다.
+  // display: none으로 숨기면 Tab 키와 스크린리더가 입력 칸에 닿지 못한다.
   input[type="radio"],
   input[type="checkbox"] {
-    display: none;
+    @include visually-hidden;
+  }
+
+  input:focus-visible + &__text::before {
+    outline: 2px dashed var(--color-main);
+    outline-offset: 2px;
   }
 
   &__text {

@@ -87,7 +87,7 @@ function TodoItem({ todo, manualSort, onMoveUp, onMoveDown, selectionMode, isSel
             onChange={() => onToggleSelect?.(todo.id)}
           />
           <span className="form-chk__text">
-            <span className="screen-out">선택</span>
+            <span className="screen-out">선택: {truncate(todo.text, 40)}</span>
           </span>
         </label>
       )}
@@ -106,7 +106,7 @@ function TodoItem({ todo, manualSort, onMoveUp, onMoveDown, selectionMode, isSel
               onChange={() => onToggle(todo.id)}
             />
             <span className="form-chk__text">
-              <span className="screen-out">완료 여부</span>
+              <span className="screen-out">완료: {truncate(todo.text, 40)}</span>
             </span>
           </label>
           <p className="todo-item__txt">{todo.text}</p>

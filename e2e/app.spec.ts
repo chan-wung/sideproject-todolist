@@ -52,6 +52,22 @@ test.describe('할 일 CRUD와 새로고침', () => {
   })
 })
 
+test.describe('키보드 조작', () => {
+  test('마우스 없이 Tab과 Space로 할 일을 완료하고, 지금 있는 체크박스가 점선으로 보인다', async ({ page }) => {
+    await page.goto('/todos')
+    await addTodo(page, 'E2E 키보드 업무')
+    const checkbox = page.getByRole('checkbox', { name: '완료: E2E 키보드 업무' })
+
+    // 입력창에서 출발해 Tab만으로 체크박스에 닿는다
+    for (let i = 0; i < 40 && !(await checkbox.evaluate(el => el === document.activeElement)); i++) await page.keyboard.press('Tab')
+    await expect(checkbox).toBeFocused()
+    expect(await checkbox.evaluate(el => getComputedStyle(el.nextElementSibling!, '::before').outlineStyle)).toBe('dashed')
+
+    await page.keyboard.press('Space')
+    await expect(todo(page, 'E2E 키보드 업무')).toHaveCount(0) // 기본 필터는 진행 중
+  })
+})
+
 test.describe('쓰던 글 보존', () => {
   test('할 일 입력창에 쓰던 글은 다른 화면에 다녀와도 남는다', async ({ page }) => {
     await page.goto('/todos')

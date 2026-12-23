@@ -19,3 +19,19 @@ source_context: "src/pages/WeeklyReportPage.tsx"
 ```
 
 Show the weekly report reset action as a button, not underlined text.
+
+## 2026-12-23T05:05:06.759Z — badges-never-have-a-background-color
+
+```omd-meta
+id: pref_mxzo5ex3_97d4f8c8
+timestamp: 2026-12-23T05:05:06.759Z
+scope: components.badge
+signal: user-correction
+confidence: explicit
+status: applied
+applied_at: 2026-12-23T05:10:07.376Z
+source_agent: claude-code
+source_context: "src/components/Badge.tsx"
+```
+
+Badges never have a background color, not even a soft tint.

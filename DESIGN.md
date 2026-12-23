@@ -20,20 +20,22 @@ The atmosphere is clean and focused. Cards have 16px radius corners and single-l
 - Pretendard with Korean-Latin balance, 400/500/600/700 weight discipline
 - `#F2F4F6` page background creates depth without shadows on cards
 - Priority indicated by left border only (3px colored stripe), not background fills
-- Segmented controls use neutral grey container + white active pill (iOS-style)
+- Segmented controls use a neutral grey container; the selected button is filled with blue and has white text
+- Badges are outline-only: no background fill, thin border, colored text
 
 ## 2. Color Palette & Roles
 
 ### Primary
 - **Todo Blue** (`#0064FF`): Primary interactive color — buttons, links, active tabs, toggle states, focus rings.
 - **Blue Hover** (`#0050CC`): Pressed/hover state for blue elements.
-- **Blue Light 5** (`#EBF3FF`): Informational surface — subtle tinted backgrounds, project (`category`) chips.
+- **Blue Light 5** (`#EBF3FF`): Informational surface — subtle tinted backgrounds, notice bars.
 - **Blue Light 10** (`#D2E5FF`): Stronger blue tint — active item backgrounds.
-- **Blue Light 20** (`#A6C8FF`): Medium blue tint — hover fills, selected badges.
+- **Blue Light 20** (`#A6C8FF`): Medium blue tint — hover fills, trend chart bars.
 
 ### Neutral
 - **Dark Charcoal** (`#191F28`): Primary heading text. Warm near-black.
-- **Body** (`#4E5968`): Default body text (maps to Toss grey700).
+- **Body** (`#191F28`, `--txt-color-base`): Default body text — same value as headings; hierarchy comes from size and weight.
+- **Sub** (`#4E5968`, `--color-neutral-text`): Secondary text that must stay readable (maps to Toss grey700).
 - **Muted** (`#8B95A1`): Placeholder, caption, secondary labels.
 - **Surface** (`#F2F4F6`): Page background.
 - **White** (`#FFFFFF`): Card background, input background.
@@ -47,9 +49,22 @@ The atmosphere is clean and focused. Cards have 16px radius corners and single-l
 - **Success Green** (`#11AE5B`): Completion indicators.
 - **Warning Yellow** (`#FFB904`): Medium priority, caution states.
 
+### Text-safe Colors
+The colors above are tuned for fills and borders and are too light for small text on a card. Small colored text uses these variables instead; each keeps at least 4.5:1 contrast on the card background in both themes.
+
+| Variable | Light | Dark | Use |
+|---|---|---|---|
+| `--color-main-text` | `#0057E0` | `#7DB4FF` | Project badge, count badge |
+| `--color-danger-text` | `#C92A2A` | `#FF7B7B` | High priority badge, field errors |
+| `--color-warning-text` | `#8A5B00` | `#FFC94D` | Medium priority badge |
+| `--color-success-text` | `#0B7A3F` | `#4CD08A` | Low priority badge |
+| `--color-neutral-text` | `#4E5968` | `#C4C9D0` | Task kind badge, empty-state text |
+
+**Blue Fill** (`--color-main-fill`, `#0064FF` in both themes) is the surface behind white text: selected segment, primary button. Don't use `--color-main` for that — it turns light blue (`#5AA0FF`) in dark mode and white text on it drops to 2.66:1.
+
 ### Dark Mode
-- Background: `#0D0D0D` | Card: `#1C1C1E` | Border: `#2C2C2E`
-- Blue tints: 5% `#001A40` | 10% `#002966` | 20% `#003D99`
+- Background: `#0D0D0D` | Card: `#1C1C1E` | Border: `rgba(255,255,255,0.25)`
+- Blue: `#5AA0FF` | Blue tints: 5% `#0D1F3A` | 10% `#122850` | 20% `#1A3D78`
 
 ## 3. Typography Rules
 
@@ -68,10 +83,11 @@ The atmosphere is clean and focused. Cards have 16px radius corners and single-l
 | Body | 14px / 1.4rem | 400 | Standard UI text, descriptions |
 | Body Small | 13px / 1.3rem | 500 | Metadata, secondary labels |
 | Caption | 12px / 1.2rem | 500 | Timestamps, fine print |
-| Badge | 11px / 1.1rem | 500 / 700 | Controls and metadata / priority badges |
+| Badge | 12px / 1.2rem | 600 | Status, category, and count badges |
+| Micro | 11px / 1.1rem | 500 | Field labels, compact controls, calendar labels |
 
 ### Principles
-- **Four weights, full discipline**: 400 (body), 500 (metadata and compact controls), 600 (emphasis/navigation), 700 (headings, primary actions, and priority badges)
+- **Four weights, full discipline**: 400 (body), 500 (metadata and compact controls), 600 (emphasis, navigation, and badges), 700 (headings and primary actions)
 - **Letter spacing**: -0.5px on display headings only; normal elsewhere
 - **Line height**: 1.5 for body, 1.3-1.4 for headings
 - **rem base**: 10px (`$font_size_base: 10px`) — 1.4rem = 14px
@@ -135,18 +151,43 @@ Always use `@include font(size, weight)` — never `font-size` or `font-weight` 
 - Border-left: `#0064FF`
 - Shadow: `0 1px 3px rgba(#0064FF, 0.12), 0 4px 16px rgba(#0064FF, 0.16)`
 
-### Badges / Chips
+### Badges (`Badge`, `PriorityBadge`, `KindBadge`)
+- Background: **none** — never a fill, not even a soft tint
+- Border: 1px solid, the text color at 35% opacity
 - Radius: 100px (pill)
-- Padding: 3px 9px
-- Font: 11px / 700
-- Priority badge colors inherit from semantic palette (light bg + dark text)
-- Project (`category` field) chip: `#EBF3FF` bg + `#0064FF` text
+- Padding: 2px 8px
+- Font: 12px / 600
+- Tones: priority High `danger` / Medium `warning` / Low `success`, project (`category` field) `main`, task kind `neutral`
+- `outline` (full-strength border) marks something ended, `dashed` something still to come (upcoming recurrence)
+- The text carries the meaning; color only supports it
+- A badge is never clickable. If it does something, it is a button
+- The count inside a segmented button is a plain bold number, not a badge
 
-### Segmented Controls (tabs, sort)
-- Container: `rgba(0,0,0,0.07)` background, 10px radius, 3px padding
-- Inactive: transparent background, grey text
-- Active: `#ffffff` background, `#0064FF` text, `0 1px 4px rgba(0,0,0,0.12)` shadow
+### Segmented Controls (`SegmentedControl`)
+- Use: pick one of several — status, due range, sort order, calendar view
+- Container: `var(--color-tab-bg)` (`rgba(0,0,0,0.07)`, dark `rgba(255,255,255,0.08)`), 10px radius, 3px padding; wraps to the next line on narrow screens
+- Button: min-height 34px, 8px radius, 13px / 500
+- Unselected: transparent background, body text color
+- Selected: `var(--color-main-fill)` background, white text, `0 1px 4px rgba(0,0,0,0.12)` shadow
+- The group has an accessible name and every button has `aria-pressed` — selection is never color alone
 - Transition: background-color, box-shadow, color
+
+### Empty States (`EmptyState`)
+- One sentence saying why it is empty, plus one button out when there is one
+- "Nothing registered yet" and "hidden by the current search or filter" are different messages; the second always offers a reset button (`조건 초기화`, `검색 지우기`)
+- Page or list: centered, 14px, optional 36px icon. Inside a card or popup (`inline`): one left-aligned 13px line, no padding
+- Text: `var(--color-neutral-text)`
+
+### Field Errors (`FieldError` + `useFieldErrors`)
+- A rejected save always says why: red border on the field, message right below it, focus on the first wrong field. A button that can't be used yet is `disabled` instead
+- Message: 13px / 500, `var(--color-danger-text)`, says what to do (`할 일 내용을 입력해 주세요.`)
+- The message disappears as soon as that field is edited
+- Exception: the sticky todo input answers with a toast, not a line below the field
+
+### Notices (`Notice`, `NoticeButton`)
+- For messages that stay until handled: backup reminder, storage problems, new version, weekly-report gaps. Short-lived results use a toast
+- `main`: Blue Light 5 background, Blue Light 20 border. `danger`: only when data may be lost
+- Radius 16px (8px inside a card), buttons 44px high, the recommended action filled
 
 ### Modals / Dialogs
 - Background: `#ffffff`
@@ -196,13 +237,17 @@ No colored shadows except for pinned items (blue tinted) and destructive element
 - Use `#0064FF` for all interactive elements — only where user can click
 - Use `border-left: 3px solid` for priority — never background color on resting cards
 - Use `rgba(0,0,0,0.07)` grey for segmented control containers
-- Use white active pill + shadow for active tab state
+- Use `var(--color-main-fill)` + white text for the selected button of a segmented control
+- Use `var(--color-*-text)` for small colored text such as badges and field errors
+- Use the shared parts (`Badge`, `SegmentedControl`, `EmptyState`, `FieldError`, `Notice`) before writing new markup
 - Use Pretendard 400/500/600/700 only
 - Use `@include font()` mixin — never raw `font-size` / `font-weight`
 - Use `var(--color-white)`, `var(--color-bg)` CSS vars for dark mode support
 - Use `$main-color` SCSS var for blue; avoid hardcoding `#0064FF` in components
 
 ### Don't
+- Don't give a badge a background color — no fill, no soft tint; border + text only
+- Don't put white text on `var(--color-main)` — it is light blue in dark mode; use `var(--color-main-fill)`
 - Don't use `--color-main-5` blue tint as tab/sort container backgrounds — use grey `rgba(0,0,0,0.07)`
 - Don't add box-shadow to resting state borders — choose one: border OR shadow
 - Don't use `!important` except in utility classes
@@ -235,7 +280,7 @@ No colored shadows except for pinned items (blue tinted) and destructive element
 - Page Background: `#F2F4F6`
 - Card Background: `#FFFFFF`
 - Heading text: `#191F28`
-- Body text: `#4E5968` (use `var(--txt-color-base)`)
+- Body text: `#191F28` (use `var(--txt-color-base)`)
 - Caption / muted: `#8B95A1`
 - Placeholder: `#8B95A1`
 - Border: `#E5E8EB`
@@ -262,14 +307,14 @@ src/styles/
               _calendar, _calendar-time, _dashboard, _memo-page, _weekly-report, _period-nav,
               _date-picker, _date-range-picker, _form, _form-chk, _button, _toast,
               _settings-modal, _confirm-modal, _completion-log-modal, _recurrence-series-modal, _category-picker-modal,
-              _backup-reminder, _storage-notice, _leave-fields, _app-footer
+              _badge, _segmented, _empty-state, _notice, _leave-fields, _app-footer
   main.scss   (@import 순서가 곧 캐스케이드 순서: abstracts → base → components. 이 프로젝트는 아직 @use가 아니라 @import를 쓴다)
 ```
 
 ### Example component patterns
 - Todo card: white bg, `border-left: 3px solid $priority-color`, `border-radius: 16px`, shadow subtle
-- Active tab: white pill on `rgba(0,0,0,0.07)` grey container, `box-shadow: 0 1px 4px rgba(0,0,0,0.12)`
-- Badge: `border-radius: 100px`, `padding: 3px 9px`, 11px/700
+- Selected segment: `var(--color-main-fill)` + white text on a `rgba(0,0,0,0.07)` grey container, `box-shadow: 0 1px 4px rgba(0,0,0,0.12)`
+- Badge: no background, 1px border, `border-radius: 100px`, `padding: 2px 8px`, 12px/600
 
 ## 10. Voice & Tone
 
@@ -293,11 +338,12 @@ Calm, direct, practical. This is a tool used in real work — voice reflects tha
 
 1. **UI Blue is interaction-only.** `#0064FF` appears where the user can click. Never on decorative borders, illustrations, or headings.
 2. **Priority speaks through the left border.** The 3px left stripe is the only priority signal on resting cards. No background fills for priority on default state.
-3. **Segmented controls are grey, not blue.** Tab and sort containers use neutral `rgba(0,0,0,0.07)` — blue would make them look like actions instead of controls.
+3. **The selected option is solid blue.** Tab and sort containers stay neutral grey; only the selected button is filled (`--color-main-fill` + white text), so the current choice reads at a glance in both themes.
 4. **One shadow per surface.** Cards have shadow; borders removed. Inputs have borders; shadow removed. Never both.
 5. **Dark mode via CSS variables.** All colors reference `var(--color-*)` or `var(--txt-color-*)`. Never hardcode hex in components.
 6. **Font via mixin only.** `@include font(size, weight)` everywhere — no raw `font-size` or `font-weight` in component SCSS.
-7. **Accessibility first.** Buttons always have `type="button"`. Icon-only buttons always have `aria-label`. Decorative content has `aria-hidden="true"`.
+7. **Accessibility first.** Buttons always have `type="button"`. Icon-only buttons always have `aria-label`. Decorative content has `aria-hidden="true"`. Custom checkboxes and radios keep the real input visually hidden, never `display: none`, so the keyboard can reach it.
+8. **Badges have no background.** Transparent, thin border, colored text — everywhere in the app.
 
 ## 13. Personas
 
@@ -309,7 +355,9 @@ Calm, direct, practical. This is a tool used in real work — voice reflects tha
 
 | State | Treatment |
 |---|---|
-| **Empty (no todos)** | 한 줄 안내 텍스트 (`#8B95A1`), 입력 폼으로 포커스 유도. 일러스트/이미지 없음 |
+| **Empty (no todos)** | 아이콘 + 한 줄 안내 (`var(--color-neutral-text)`)로 할 일 추가를 권함. 일러스트/이미지 없음 |
+| **Empty (filtered)** | `조건에 맞는 할 일이 없어요.` + `조건 초기화` 버튼. 검색어·마감·프로젝트·반복 조건만 풀고 완료 상태 탭은 그대로 둠 |
+| **Error (field)** | 칸 바로 아래 오류 문구 + 빨간 테두리, 첫 번째 잘못된 칸으로 포커스. 누를 수 있는 저장 버튼이 말없이 무시하는 일은 없게 함 |
 | **Loading** | 없음 — localStorage는 동기 읽기, 로딩 상태 불필요 |
 | **Error (import)** | 토스트 메시지로 구체적 실패 이유 표시 |
 | **Completed item** | `opacity: 0.65`, 텍스트에 `line-through`. 고의적으로 흐리게 — 완료된 것은 뒤로 물러남 |

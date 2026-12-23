@@ -90,6 +90,11 @@ dialog.recurrence-modal {
     display: flex;
     flex-direction: column;
     gap: rem(4);
+
+    // 날짜 칸은 오른쪽에 지우기·달력 아이콘 자리가 있어, 날짜가 한 줄에 다 들어가려면 더 넓어야 한다
+    &--date {
+      min-width: rem(170);
+    }
   }
 
   &__field-label {
@@ -113,10 +118,13 @@ dialog.recurrence-modal {
       outline: none;
       border-color: var(--color-main);
     }
+  }
 
-    &--text {
-      width: 100%;
-    }
+  // 전역 select의 화살표는 위의 배경색에 덮이므로 여기서 다시 그린다
+  &__select {
+    padding-right: rem(28);
+    background: svgIcoArrowDown($gray5, var(--color-white)) calc(100% - 10px) 50% / 10px no-repeat;
+    cursor: pointer;
   }
 
   &__add-btn {

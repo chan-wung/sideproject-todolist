@@ -215,8 +215,9 @@
   }
 
   &--toolbar &__box {
+    max-width: calc(100vw - #{rem(24)});
     top: calc(100% + #{rem(8)});
     right: 0;
-    max-width: calc(100vw - #{rem(24)});
+    z-index: 140; // 화면 위에 붙는 할 일 입력 카드(100)보다 위, 아래 탭 바(150)보다 아래
   }
 }

@@ -226,6 +226,17 @@ test.describe('캘린더', () => {
 })
 
 test.describe('좁은 화면과 동작 줄이기', () => {
+  test('좁은 화면의 할 일 화면에서 프로필 메뉴 항목이 입력창에 가리지 않고 눌린다', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 })
+    await page.goto('/todos')
+    const menu = page.locator('.profile-menu--toolbar')
+    await menu.getByTitle('프로필 메뉴').click()
+    const items = menu.locator('.profile-menu__link')
+    await expect(items).toHaveCount(5)
+    // trial: 실제로 누르지는 않고, 다른 요소에 가리지 않아 누를 수 있는지만 본다
+    for (const item of await items.all()) await item.click({ trial: true, timeout: 3000 })
+  })
+
   test('320px 화면에서 기간 선택 팝업이 화면 밖으로 넘치지 않는다', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 })
     await page.goto('/todos')

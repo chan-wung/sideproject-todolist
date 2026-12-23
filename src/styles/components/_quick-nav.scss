@@ -3,7 +3,7 @@
 // =============================================
 
 .quick-nav {
-  margin-bottom: rem(12);
+  margin-bottom: rem(16); // 아래 입력창(.todo-input)이 위쪽 16px을 배경색으로 덮으므로 그보다 좁히지 않는다
   padding: rem(8) rem(12);
   display: flex;
   align-items: center;

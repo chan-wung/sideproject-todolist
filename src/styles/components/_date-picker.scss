@@ -2,6 +2,11 @@
 .date-picker {
   @include date-picker-base;
 
+  // 날짜('2026-12-23')가 좁은 칸에서 하이픈마다 꺾여 두 줄이 되지 않게 한다
+  &__value {
+    white-space: nowrap;
+  }
+
   &__cell {
     &--day {
       &:hover:not(&--selected) {

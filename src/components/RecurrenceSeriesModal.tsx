@@ -89,7 +89,7 @@ function SeriesFields({ value, onChange, showEndDate, anchorError }: {
           {FREQUENCY_OPTIONS.map(f => <option key={f} value={f}>{FREQUENCY_LABEL[f]}</option>)}
         </select>
       </label>
-      <div className="recurrence-modal__field">
+      <div className="recurrence-modal__field recurrence-modal__field--date">
         <span className="recurrence-modal__field-label" id={anchorId}>기준일</span>
         <DatePicker
           value={value.anchorDate}
@@ -123,7 +123,7 @@ function SeriesFields({ value, onChange, showEndDate, anchorError }: {
         />
       </label>
       {showEndDate && (
-        <div className="recurrence-modal__field">
+        <div className="recurrence-modal__field recurrence-modal__field--date">
           <span className="recurrence-modal__field-label" id={endId}>종료일 (선택)</span>
           <DatePicker value={value.endDate ?? ''} onChange={v => onChange({ endDate: v })} placeholder="종료일 선택" aria-labelledby={endId} />
         </div>

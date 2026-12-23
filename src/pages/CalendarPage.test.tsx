@@ -64,8 +64,8 @@ describe('CalendarPage', () => {
     expect(within(detail()).getByText('이 날은 등록된 일정이 없습니다.')).toBeTruthy();
   });
 
-  it('마감일이 있는 항목을 띠로 보여 주고, 넘치면 날짜 칸에 +N으로 줄인다', () => {
-    const { day, bars, barTexts } = setup([
+  it('마감일이 있는 항목을 띠로 보여 주고, 넘치면 띠 바로 다음 줄에 +N으로 줄인다', () => {
+    const { container, day, bars, barTexts } = setup([
       todo({ text: '일 하나', dueDate: '2026-11-10' }),
       todo({ text: '일 둘', dueDate: '2026-11-10' }),
       todo({ text: '일 셋', dueDate: '2026-11-10' }),
@@ -76,7 +76,10 @@ describe('CalendarPage', () => {
     expect(ten.getAttribute('aria-label')).toBe('11월 10일, 일정 4개');
     expect(barTexts().filter(t => /^일 (하나|둘|셋|넷)$/.test(t ?? ''))).toHaveLength(3);
     expect(bars()).toHaveLength(4); // 10일 3줄 + 11일 1줄
-    expect(within(ten).getByText('+1')).toBeTruthy();
+    // '+N'은 띠와 같은 격자의 그다음 줄에 놓는다. 날짜 칸 안에 두면 세 번째 띠에 가린다
+    const more = Array.from(container.querySelectorAll<HTMLElement>('.calendar__bars .calendar__more'));
+    expect(more.map(e => e.textContent)).toEqual(['+1']);
+    expect([more[0].style.gridColumn, more[0].style.gridRow]).toEqual(['3', '4']); // 11월 10일은 화요일, 띠 3줄 다음
     expect(day(11).getAttribute('aria-label')).toBe('11월 11일, 일정 1개');
     expect(day(12).getAttribute('aria-label')).toBe('11월 12일'); // 일정이 없으면 개수를 덧붙이지 않는다
   });

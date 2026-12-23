@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { WEEKDAYS } from '../hooks/useCalendarMonth';
 import type { MonthLayout } from '../utils/calendar';
 import { itemClass, weekendMod } from '../utils/calendarClass';
@@ -12,10 +13,13 @@ interface Props {
   onSelect: (date: string) => void;
 }
 
-// 월간 달력 격자: 요일 줄 + 주마다 날짜 칸 층과 그 위에 얹는 띠 층
+// 월간 달력 격자: 요일 줄 + 주마다 날짜 칸 층과 그 위에 겹치는 띠 층
 export default function CalendarMonthView({ layout, month, today, selected, onSelect }: Props) {
+  const moreRow = layout.lanes + 1; // 띠 줄들 바로 다음 줄이 '+N' 자리
+  const gridStyle = { '--calendar-rows': moreRow } as CSSProperties;
+
   return (
-    <div className="calendar__grid">
+    <div className="calendar__grid" style={gridStyle}>
       <div className="calendar__heads">
         {WEEKDAYS.map((d, col) => (
           <div key={d} className={cx('calendar__head', weekendMod('calendar__head', col))}>{d}</div>
@@ -28,7 +32,6 @@ export default function CalendarMonthView({ layout, month, today, selected, onSe
               if (!date) return <div key={`blank-${col}`} className="calendar__blank" />;
               const day = Number(date.slice(8, 10));
               const count = layout.total[date] ?? 0;
-              const extra = layout.hidden[date] ?? 0;
               return (
                 <button
                   key={date}
@@ -45,7 +48,6 @@ export default function CalendarMonthView({ layout, month, today, selected, onSe
                   aria-label={`${month + 1}월 ${day}일${count > 0 ? `, 일정 ${count}개` : ''}`}
                 >
                   <span className="calendar__num">{day}</span>
-                  {extra > 0 && <span className="calendar__more">+{extra}</span>}
                   {count > 0 && <Badge tone="main" className="calendar__count">{count}</Badge>}
                 </button>
               );
@@ -65,6 +67,12 @@ export default function CalendarMonthView({ layout, month, today, selected, onSe
                 {bar.item.text}
               </span>
             ))}
+            {week.dates.map((date, col) => {
+              const extra = date ? layout.hidden[date] ?? 0 : 0;
+              return extra > 0 && (
+                <span key={`more-${date}`} className="calendar__more" style={{ gridColumn: col + 1, gridRow: moreRow }}>+{extra}</span>
+              );
+            })}
           </div>
         </div>
       ))}

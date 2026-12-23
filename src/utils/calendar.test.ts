@@ -324,8 +324,9 @@ describe('layoutMonth', () => {
     expect(hidden['2026-11-03']).toBe(1);
   });
 
-  it('보이는 줄 수는 바꿀 수 있다', () => {
-    const { weeks, hidden } = layout([todo({ dueDate: '2026-11-10' }), todo({ dueDate: '2026-11-10' })], 1);
+  it('보이는 줄 수는 바꿀 수 있고, 몇 줄인지 함께 알려 준다', () => {
+    const { weeks, hidden, lanes } = layout([todo({ dueDate: '2026-11-10' }), todo({ dueDate: '2026-11-10' })], 1);
+    expect(lanes).toBe(1);
     expect(weeks[1].bars).toHaveLength(1);
     expect(hidden['2026-11-10']).toBe(1);
   });

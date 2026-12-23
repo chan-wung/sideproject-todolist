@@ -166,6 +166,8 @@ export interface MonthLayout {
   total: Record<string, number>;
   /** 날짜별로 줄이 모자라 가려진 항목 수 ('+N') */
   hidden: Record<string, number>;
+  /** 한 주에 띠를 놓는 줄 수. 바로 다음 줄이 '+N' 자리다 */
+  lanes: number;
 }
 
 export interface WeekLayout {
@@ -247,7 +249,7 @@ export function layoutMonth(items: CalendarItem[], year: number, month0: number,
     return { dates, bars: week.bars };
   });
 
-  return { weeks, total, hidden };
+  return { weeks, total, hidden, lanes: maxLanes };
 }
 
 // ── 주·일 보기 ──

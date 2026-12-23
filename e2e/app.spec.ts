@@ -208,6 +208,23 @@ test.describe('저장 데이터 안내', () => {
   })
 })
 
+test.describe('캘린더', () => {
+  test('하루에 일정이 많아도 남은 개수(+N)가 띠에 가리지 않고 칸 안에 보인다', async ({ page }) => {
+    await page.goto('/todos')
+    for (let i = 1; i <= 7; i++) await addTodo(page, `E2E 일정 ${i}`) // 날짜가 없으면 등록한 날(오늘)에 보인다
+    await page.getByRole('link', { name: '캘린더' }).first().click()
+
+    const more = page.locator('.calendar__more')
+    await expect(more).toHaveText('+4')
+    const moreBox = (await more.boundingBox())!
+    const cell = (await page.locator('.calendar__day--today').boundingBox())!
+    const bars = await Promise.all((await page.locator('.calendar__bar').all()).map(b => b.boundingBox()))
+    expect(bars).toHaveLength(3)
+    for (const bar of bars) expect(bar!.y + bar!.height).toBeLessThanOrEqual(moreBox.y)
+    expect(moreBox.y + moreBox.height).toBeLessThanOrEqual(cell.y + cell.height)
+  })
+})
+
 test.describe('좁은 화면과 동작 줄이기', () => {
   test('320px 화면에서 기간 선택 팝업이 화면 밖으로 넘치지 않는다', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 })

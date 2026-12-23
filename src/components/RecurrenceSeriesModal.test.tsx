@@ -58,7 +58,7 @@ describe('반복 일정 종료와 재개', () => {
     expect(onResume).not.toHaveBeenCalled();
 
     press('재개');
-    press('종료일 지우고 재개');
+    press('지우고 재개');
     expect(onResume).toHaveBeenCalledWith('r1');
     expect(confirmDialog()).toBeNull();
   });

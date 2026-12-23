@@ -335,7 +335,7 @@ export default function RecurrenceSeriesModal({ isOpen, onClose, seriesList, tod
       {confirm?.type === 'resume' && (
         <ConfirmModal
           message={`종료일(${formatDate(confirm.series.endDate ?? '')})이 이미 지났습니다. 종료일을 지우고 다시 반복할까요? 정해 둔 날까지만 반복하려면 취소한 뒤, 편집에서 종료일을 바꾸고 재개하세요.`}
-          confirmLabel="종료일 지우고 재개"
+          confirmLabel="지우고 재개"
           confirmTone="main"
           onConfirm={() => { onResume(confirm.series.id); setConfirm(null); }}
           onCancel={() => setConfirm(null)}

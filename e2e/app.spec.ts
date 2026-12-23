@@ -194,6 +194,20 @@ test.describe('두 탭 충돌', () => {
   })
 })
 
+test.describe('저장 데이터 안내', () => {
+  test('할 일이 멀쩡하면 다시 열어도 손상 안내가 없고, 예전 버전이 잘못 남긴 보관본도 사라진다', async ({ page }) => {
+    await page.goto('/todos')
+    await addTodo(page, 'E2E 멀쩡한 업무')
+    await page.evaluate(() => localStorage.setItem('todolist-corrupt:todolist-last-backup', 'null'))
+    for (let i = 0; i < 2; i++) {
+      await page.reload()
+      await expect(todo(page, 'E2E 멀쩡한 업무')).toBeVisible()
+      await expect(page.getByText(/읽을 수 없는 저장 데이터/)).toHaveCount(0)
+    }
+    expect(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('todolist-corrupt:')))).toEqual([])
+  })
+})
+
 test.describe('좁은 화면과 동작 줄이기', () => {
   test('320px 화면에서 기간 선택 팝업이 화면 밖으로 넘치지 않는다', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 })

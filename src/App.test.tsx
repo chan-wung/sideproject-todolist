@@ -187,6 +187,15 @@ describe('App 통합', () => {
     expect(pressed('완료 상태')).toEqual(['완료']);
   });
 
+  it("할 일이 멀쩡하면 앱을 다시 열어도 '읽을 수 없는 저장 데이터' 안내가 뜨지 않는다", async () => {
+    localStorage.setItem('todolist-items', JSON.stringify([todo('a', '멀쩡한 업무')]));
+    render(<App />);
+    cleanup();
+    render(<App />);
+    await waitFor(() => expect(document.querySelector('.todo-item__txt')?.textContent).toContain('멀쩡한 업무'));
+    expect(screen.queryByText(/읽을 수 없는 저장 데이터/)).toBeNull();
+  });
+
   it('시작할 때 지워진 메모를 가리키는 연결을 정리한다', async () => {
     localStorage.setItem('todolist-memos-array', JSON.stringify([{ id: 'real', title: '메모', content: '' }]));
     localStorage.setItem('todolist-items', JSON.stringify([todo('a', '업무', { memoIds: ['real', 'ghost'] })]));

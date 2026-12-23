@@ -12,8 +12,7 @@ export function oneOf<T extends string>(...allowed: T[]): Parser<T> {
 // 검증 함수를 따로 주지 않으면 기본값의 모양(문자열·불리언·null 가능 문자열·배열)과 같을 때만 받아들인다.
 function inferParser<T>(initial: T): Parser<T> {
   if (typeof initial === 'boolean') return raw => (typeof raw === 'boolean' ? (raw as T) : null);
-  if (typeof initial === 'string') return raw => (typeof raw === 'string' ? (raw as T) : null);
-  if (initial === null) return raw => (raw === null || typeof raw === 'string' ? (raw as T) : null);
+  if (typeof initial === 'string' || initial === null) return raw => (typeof raw === 'string' ? (raw as T) : null); // 저장된 null은 readStorage가 기본값으로 돌린다
   if (Array.isArray(initial)) return raw => (Array.isArray(raw) ? (raw as T) : null);
   return raw => raw as T;
 }

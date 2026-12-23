@@ -3,6 +3,7 @@ import { TODOS_KEY, SERIES_KEY } from '../constants/storageKeys';
 // ── 저장 상태 (저장에 실패한 키, 보관된 손상 원문) ───────────────────────
 // 화면이 구독해 "저장하지 못함"·"읽을 수 없는 데이터" 안내를 보여 줄 수 있게 한다.
 export const CORRUPT_BACKUP_PREFIX = 'todolist-corrupt:';
+const EMPTY_RAW = 'null'; // '아직 고른 것이 없음'을 저장한 원문. 되살릴 내용이 없으니 손상으로 보지 않는다
 
 export interface StorageStatus {
   failedKeys: string[]; // 마지막 저장이 실패한 키
@@ -216,6 +217,17 @@ export function discardCorruptBackups() {
   changed();
 }
 
+// 예전 버전은 null도 손상으로 보고 보관해, 데이터가 멀쩡해도 안내를 띄웠다. 그렇게 남은 내용 없는 보관본만 지운다 (앱을 열 때 한 번).
+export function dropEmptyCorruptBackups() {
+  for (const key of scanCorruptKeys()) {
+    const stashKey = CORRUPT_BACKUP_PREFIX + key;
+    try {
+      if (localStorage.getItem(stashKey) === EMPTY_RAW) localStorage.removeItem(stashKey);
+    } catch { /* 지우지 못해도 앱은 계속 동작 */ }
+  }
+  changed();
+}
+
 // 읽을 수 없는(깨졌거나 검증에 실패한) 원문은 기본값으로 덮어쓰이기 전에 따로 한 번 보관한다.
 // 이미 보관본이 있으면 처음 것을 지키고 덮어쓰지 않는다. 원문은 로그에 남기지 않는다.
 // 원문이 저장소 보관본으로 안전한지(방금 보관했거나 같은 원문이 이미 있음) 돌려준다.
@@ -247,7 +259,7 @@ export function readStorage<T>(key: string, parse: (raw: unknown) => T | null, f
     return fallback;
   }
   known.set(key, raw); // 이 탭이 읽은 시점의 원문 (다른 탭 변경 감지의 기준)
-  if (!raw) return fallback;
+  if (!raw || raw === EMPTY_RAW) return fallback;
   try {
     const parsed = parse(JSON.parse(raw));
     if (parsed !== null) return parsed;

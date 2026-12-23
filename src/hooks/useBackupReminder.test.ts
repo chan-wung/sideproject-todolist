@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act, cleanup } from '@testing-library/react';
 import { useBackupReminder } from './useBackupReminder';
+import { getStorageStatus } from '../utils/storage';
 
 const LAST_KEY = 'todolist-last-backup';
 const SNOOZE_KEY = 'todolist-backup-snooze';
@@ -28,6 +29,15 @@ describe('useBackupReminder', () => {
     const { result } = renderHook(() => useBackupReminder(true));
     expect(result.current.reminder.show).toBe(true);
     expect(result.current.reminder.message).toContain('백업한 적이 없습니다');
+  });
+
+  it('백업도 미루기도 한 적 없이 다시 열어도 저장 데이터가 손상됐다고 보지 않는다', () => {
+    renderHook(() => useBackupReminder(true));
+    cleanup();
+    const { result } = renderHook(() => useBackupReminder(true));
+    expect(result.current.lastBackup).toBeNull();
+    expect(result.current.reminder.show).toBe(true);
+    expect(getStorageStatus().corruptKeys).toEqual([]);
   });
 
   it('내보내면 오늘 날짜를 기억하고 알림이 사라진다 (새로 열어도 유지)', () => {

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   writeStorage, readStorage, retryFailedWrites, getStorageStatus,
-  readCorruptBackups, discardCorruptBackups, subscribeStorageStatus, CORRUPT_BACKUP_PREFIX,
+  readCorruptBackups, discardCorruptBackups, dropEmptyCorruptBackups, subscribeStorageStatus, CORRUPT_BACKUP_PREFIX,
 } from './storage';
 
 const noop = () => null;
@@ -66,6 +66,22 @@ describe('저장 상태', () => {
     discardCorruptBackups();
     expect(getStorageStatus().corruptKeys).toEqual([]);
     expect(localStorage.getItem(CORRUPT_BACKUP_PREFIX + 'k')).toBeNull();
+  });
+
+  it("저장된 값이 null(아직 고른 것이 없음)이면 손상으로 보지 않고 기본값으로 시작한다", () => {
+    localStorage.setItem('k', 'null');
+    expect(readStorage('k', noop, '기본')).toBe('기본');
+    expect(getStorageStatus().corruptKeys).toEqual([]);
+    expect(localStorage.getItem(CORRUPT_BACKUP_PREFIX + 'k')).toBeNull();
+  });
+
+  it('예전 버전이 잘못 남긴 내용 없는 보관본만 치우고, 진짜 손상 원문은 지킨다', () => {
+    localStorage.setItem(CORRUPT_BACKUP_PREFIX + 'todolist-last-backup', 'null');
+    localStorage.setItem(CORRUPT_BACKUP_PREFIX + 'todolist-items', '{깨진');
+    dropEmptyCorruptBackups();
+    expect(getStorageStatus().corruptKeys).toEqual(['todolist-items']);
+    expect(readCorruptBackups()).toEqual({ 'todolist-items': '{깨진' });
+    expect(localStorage.getItem(CORRUPT_BACKUP_PREFIX + 'todolist-last-backup')).toBeNull();
   });
 
   it('상태가 바뀌면 구독자에게 알린다', async () => {

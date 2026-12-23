@@ -2,7 +2,7 @@ import { useId, useRef, useState } from 'react';
 import { useModalDialog } from '../hooks/useModalDialog';
 import { PRIORITY_LABEL } from '../constants/labels';
 import type { CompletionLogEntry } from '../types/todo';
-import { formatDate, formatTime } from '../utils/date';
+import { formatDate, formatTime, toLocalDateStr } from '../utils/date';
 import { truncate } from '../utils/text';
 import ConfirmModal from './ConfirmModal';
 import DateRangePicker from './DateRangePicker';
@@ -21,10 +21,11 @@ interface Props {
   onKakaoShareAll: (entries: CompletionLogEntry[]) => void;
 }
 
+// 완료 시각은 UTC로 저장되므로 앞 10글자를 자르지 않고 로컬 날짜로 바꿔 묶는다 (한국 오전 9시 전 완료가 전날로 묶이지 않게)
 function groupByDate(entries: CompletionLogEntry[]): [string, CompletionLogEntry[]][] {
   const groups = new Map<string, CompletionLogEntry[]>();
   for (const entry of entries) {
-    const dateKey = entry.completedAt.slice(0, 10);
+    const dateKey = toLocalDateStr(entry.completedAt);
     const group = groups.get(dateKey);
     if (group) group.push(entry);
     else groups.set(dateKey, [entry]);
@@ -52,7 +53,7 @@ export default function CompletionLogModal({ isOpen, onClose, entries, onReset, 
   const filteredEntries = entries.filter(e => {
     const textMatch = !q || e.text.toLowerCase().includes(q);
     const categoryMatch = filterCategory === 'all' || e.category === filterCategory;
-    const dateKey = e.completedAt.slice(0, 10);
+    const dateKey = toLocalDateStr(e.completedAt);
     const dateMatch = (!searchDateStart || dateKey >= searchDateStart) && (!searchDateEnd || dateKey <= searchDateEnd);
     return textMatch && categoryMatch && dateMatch;
   });

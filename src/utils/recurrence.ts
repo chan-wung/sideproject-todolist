@@ -1,5 +1,5 @@
 import type { Todo, RecurrenceSeries, RecurrenceFrequency } from '../types/todo';
-import { addDaysStr, occurrencesInRange, isValidDateStr, isValidTimestamp } from './date';
+import { addDaysStr, occurrencesInRange, isValidDateStr, isValidTimestamp, toLocalDateStr } from './date';
 import { generateId } from './id';
 import { normalizeKind } from './kind';
 
@@ -134,7 +134,7 @@ export function migrateLegacyRecurrence(todos: Todo[], series: RecurrenceSeries[
     }
 
     const dueDates = chain.map(m => m.dueDate).filter((d): d is string => !!d).sort();
-    const anchorDate = root.dueDate || root.createdAt?.slice(0, 10) || dueDates[0];
+    const anchorDate = root.dueDate || toLocalDateStr(root.createdAt ?? '') || dueDates[0];
     if (!anchorDate) continue;
 
     const sid = generateId();

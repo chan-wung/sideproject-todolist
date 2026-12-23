@@ -70,4 +70,17 @@ describe('CompletionLogModal — 이력 한 건 삭제', () => {
     expect(onReset).toHaveBeenCalledTimes(1);
     expect(onDeleteEntry).not.toHaveBeenCalled();
   });
+
+  it('한국 시간 오전 9시 전에 완료한 일도 그날 날짜로 묶는다', () => {
+    vi.stubEnv('TZ', 'Asia/Seoul'); // 어느 시간대의 컴퓨터에서 돌려도 같은 상황을 만든다
+    try {
+      // 완료 시각은 UTC로 저장된다: 한국 12월 22일 08:30 = UTC 12월 21일 23:30
+      const { getAllByRole, getByText } = setup([{ ...ENTRIES[0], completedAt: '2026-12-21T23:30:00.000Z' }]);
+      expect(getAllByRole('heading', { level: 3 }).map(h => h.textContent)).toEqual(['2026.12.22']);
+      expect(getByText('08:30')).toBeTruthy();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
 });

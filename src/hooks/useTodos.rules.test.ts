@@ -13,6 +13,7 @@ describe('useTodos 날짜·반복·종류 규칙', () => {
   afterEach(() => {
     cleanup();
     vi.useRealTimers();
+    vi.unstubAllEnvs();
     localStorage.clear();
   });
 
@@ -50,6 +51,16 @@ describe('useTodos 날짜·반복·종류 규칙', () => {
     });
     expect(result.current.recurrenceSeries).toHaveLength(1);
     expect(result.current.allTodos.some(t => t.dueDate === '2026-07-10' && t.seriesId === result.current.recurrenceSeries[0].id)).toBe(true);
+  });
+
+  it('마감일이 없는 구형 반복 데이터는 등록한 날(이 컴퓨터의 날짜)을 기준일로 삼는다', () => {
+    vi.stubEnv('TZ', 'Asia/Seoul'); // 어느 시간대의 컴퓨터에서 돌려도 같은 상황을 만든다
+    const { result } = renderHook(() => useTodos());
+    act(() => {
+      // 한국 7월 7일 08:30에 등록 = UTC 7월 6일 23:30
+      result.current.importData([todo({ id: 'old', recurrence: 'weekly', createdAt: '2026-07-06T23:30:00.000Z' })]);
+    });
+    expect(result.current.recurrenceSeries.map(s => s.anchorDate)).toEqual(['2026-07-07']);
   });
 
   it('백업을 가져온 직후 지난 연차는 바로 완료 처리된다', () => {

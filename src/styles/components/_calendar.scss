@@ -309,11 +309,6 @@
     }
   }
 
-  &__empty {
-    color: var(--txt-color-base);
-    @include font(13);
-  }
-
   &__hint {
     margin-top: rem(14);
     padding-top: rem(12);

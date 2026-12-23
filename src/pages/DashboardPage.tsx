@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Todo, CompletionLogEntry } from '../types/todo';
+import EmptyState from '../components/EmptyState';
 import PageHead from '../components/PageHead';
 import { useDayChange } from '../hooks/useDayChange';
 import ViewLink from '../components/ViewLink';
@@ -80,7 +81,7 @@ export default function DashboardPage({ todos, completionLog }: Props) {
           <section className="dashboard__card dashboard__card--alert">
             <h2 className="dashboard__card-tit">이번 주 못 한 정기 업무</h2>
             {stats.pendingRoutines.length === 0 ? (
-              <p className="dashboard__empty">이번 주 마감인 정기 업무를 모두 마쳤습니다.</p>
+              <EmptyState inline>이번 주 마감인 정기 업무를 모두 마쳤습니다.</EmptyState>
             ) : (
               <>
                 <ul className="dashboard__list">
@@ -96,7 +97,7 @@ export default function DashboardPage({ todos, completionLog }: Props) {
           <section className="dashboard__card">
             <h2 className="dashboard__card-tit">이번 주 프로젝트별 완료</h2>
             {stats.byCategory.length === 0 ? (
-              <p className="dashboard__empty">이번 주 완료한 일이 없습니다.</p>
+              <EmptyState inline>이번 주 완료한 일이 없습니다.</EmptyState>
             ) : (
               <ul className="dashboard__list">
                 {stats.byCategory.map(c => (
@@ -133,7 +134,7 @@ export default function DashboardPage({ todos, completionLog }: Props) {
           <section className="dashboard__card">
             <h2 className="dashboard__card-tit">밀린 일</h2>
             {stats.overdue.length === 0 ? (
-              <p className="dashboard__empty">마감이 지난 미완료 일이 없습니다.</p>
+              <EmptyState inline>마감이 지난 미완료 일이 없습니다.</EmptyState>
             ) : (
               <>
                 <ul className="dashboard__list">
@@ -153,7 +154,7 @@ export default function DashboardPage({ todos, completionLog }: Props) {
           <section className="dashboard__card">
             <h2 className="dashboard__card-tit">이번 주 연차·휴가</h2>
             {stats.leaveThisWeek.length === 0 ? (
-              <p className="dashboard__empty">이번 주 연차·휴가 일정이 없습니다.</p>
+              <EmptyState inline>이번 주 연차·휴가 일정이 없습니다.</EmptyState>
             ) : (
               <ul className="dashboard__list">
                 {stats.leaveThisWeek.map(l => (

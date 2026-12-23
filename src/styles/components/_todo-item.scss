@@ -498,11 +498,6 @@
     overflow-y: auto;
   }
 
-  &__memo-empty {
-    color: $gray9;
-    @include font(12);
-  }
-
   &__memo-link {
     padding: rem(3) rem(9);
     display: inline-flex;

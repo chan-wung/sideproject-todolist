@@ -96,6 +96,16 @@ describe('MemoPage', () => {
     expect(items[0].textContent).toContain('회의록');
   });
 
+  it('검색 결과가 없으면 이유를 알리고, 검색을 지우면 목록이 돌아온다', () => {
+    const { list, getByRole, getByLabelText } = setup();
+    fireEvent.change(getByLabelText('메모 검색'), { target: { value: '없는 말' } });
+    expect(getByRole('status').textContent).toBe('검색어에 맞는 메모가 없습니다.');
+    expect(within(list()).queryAllByRole('listitem')).toHaveLength(0);
+
+    fireEvent.click(getByRole('button', { name: '검색 지우기' }));
+    expect(within(list()).getAllByRole('listitem')).toHaveLength(3);
+  });
+
   it('메모 삭제: 확인창에서 확인해야 지우고, 취소하면 지우지 않는다', () => {
     const { list, getByRole, setMemos } = setup();
     const deleteBtns = within(list()).getAllByLabelText('메모 삭제');

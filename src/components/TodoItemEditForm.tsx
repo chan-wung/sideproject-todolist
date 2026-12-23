@@ -5,6 +5,7 @@ import { normalizeKind, kindAllowsRecurrence, kindRequiresDate, dueDateLabel } f
 import type { Memo } from '../types/memo';
 import CategoryPickerModal from './CategoryPickerModal';
 import TodoDateField from './TodoDateField';
+import EmptyState from './EmptyState';
 import FieldError from './FieldError';
 import { RepeatIcon } from './icons';
 import { fieldErrorProps, useFieldErrors } from '../hooks/useFieldErrors';
@@ -198,7 +199,7 @@ export default function TodoItemEditForm({ todo, categories, memos, onSave, onCa
               ))}
             </div>
           ) : (
-            <p className="todo-item__memo-empty">메모 없음</p>
+            <EmptyState inline>메모 없음</EmptyState>
           )}
         </div>
         )}

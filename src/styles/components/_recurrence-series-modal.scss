@@ -138,13 +138,6 @@ dialog.recurrence-modal {
     overflow-y: auto;
   }
 
-  &__empty {
-    padding: rem(48) rem(16);
-    color: var(--txt-color-base);
-    text-align: center;
-    @include font(13);
-  }
-
   &__list {
     display: flex;
     flex-direction: column;

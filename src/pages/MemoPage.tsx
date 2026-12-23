@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useDismiss } from '../hooks/useDismiss';
 import ConfirmModal from '../components/ConfirmModal';
+import EmptyState from '../components/EmptyState';
 import PageHead from '../components/PageHead';
 import { ArrowDownIcon, ArrowUpIcon, ChevronIcon, MoreIcon, NoteIcon, PaperclipIcon, PushPinIcon } from '../components/icons';
 import { generateId } from '../utils/id';
@@ -174,6 +175,11 @@ export default function MemoPage({ memos, setMemos, activeId, setActiveId, todos
                   />
                 </div>
               </div>
+              {memos.length > 0 && filteredMemos.length === 0 && (
+                <EmptyState live action={<button type="button" className="btn btn--outline btn--sm" onClick={() => setSearchQuery('')}>검색 지우기</button>}>
+                  검색어에 맞는 메모가 없습니다.
+                </EmptyState>
+              )}
               <ul className="memo-page__list">
                 {filteredMemos.map(m => {
                 const linkedCount = todos.filter(t => (t.memoIds ?? []).includes(m.id)).length;
@@ -302,7 +308,7 @@ export default function MemoPage({ memos, setMemos, activeId, setActiveId, todos
                         })}
                       </div>
                     ) : (
-                      <div className="memo-page__linked-empty">할 일이 없습니다.</div>
+                      <EmptyState inline>할 일이 없습니다.</EmptyState>
                     )
                   )}
                 </div>
@@ -316,7 +322,7 @@ export default function MemoPage({ memos, setMemos, activeId, setActiveId, todos
                 />
               </>
             ) : (
-              <div className="memo-page__empty">선택된 메모가 없습니다.</div>
+              <EmptyState>선택된 메모가 없습니다.</EmptyState>
             )}
           </div>
         </div>

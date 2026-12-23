@@ -6,6 +6,7 @@ import { formatDate, formatTime, toLocalDateStr } from '../utils/date';
 import { truncate } from '../utils/text';
 import ConfirmModal from './ConfirmModal';
 import DateRangePicker from './DateRangePicker';
+import EmptyState from './EmptyState';
 import { CopyIcon, DeleteIcon, ShareIcon } from './icons';
 
 interface Props {
@@ -58,6 +59,13 @@ export default function CompletionLogModal({ isOpen, onClose, entries, onReset, 
     return textMatch && categoryMatch && dateMatch;
   });
   const groups = groupByDate(filteredEntries);
+
+  function resetFilters() {
+    setSearchQuery('');
+    setSearchDateStart('');
+    setSearchDateEnd('');
+    setFilterCategory('all');
+  }
 
   return (
     <dialog ref={dialogRef} className="completion-log-modal" aria-labelledby={titleId} onCancel={onClose} onClick={handleBackdropClick}>
@@ -132,13 +140,11 @@ export default function CompletionLogModal({ isOpen, onClose, entries, onReset, 
 
         <div className="completion-log-modal__body">
           {entries.length === 0 ? (
-            <div className="completion-log-modal__empty">
-              완료 항목을 삭제하면 여기에 기록이 쌓입니다.
-            </div>
+            <EmptyState>완료 항목을 삭제하면 여기에 기록이 쌓입니다.</EmptyState>
           ) : groups.length === 0 ? (
-            <div className="completion-log-modal__empty">
+            <EmptyState live action={<button type="button" className="btn btn--outline btn--sm" onClick={resetFilters}>조건 초기화</button>}>
               검색 조건에 맞는 기록이 없습니다.
-            </div>
+            </EmptyState>
           ) : (
             groups.map(([dateKey, group]) => (
               <section key={dateKey} className="completion-log-modal__group">

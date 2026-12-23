@@ -304,6 +304,15 @@ export default function App() {
     navigate('memo');
   }
 
+  // 목록에 걸린 조건(완료 상태 탭은 빼고): 결과가 없을 때 이유를 알려 주고 한 번에 푼다
+  const isFiltered = query.trim() !== '' || dueScope !== 'all' || filterCategory !== 'all' || recurrenceOnly;
+  function handleResetFilters() {
+    setQuery('');
+    setDueScope('all');
+    setFilterCategory('all');
+    setRecurrenceOnly(false);
+  }
+
   // 목록 카드가 쓰는 핸들러는 주소를 고정해 넘긴다: 바뀐 카드만 다시 그려지게 (TodoItem·TodoList의 React.memo)
   const listHandlers = useStableCallbacks({
     onOpenMemo: handleOpenMemo,
@@ -323,6 +332,7 @@ export default function App() {
     onReorderTodos: reorderTodos,
     onToggleSubtasksCollapsed: toggleSubtasksCollapsed,
     onToggleSelect: handleToggleSelect,
+    onResetFilters: handleResetFilters,
   });
 
   return (
@@ -416,6 +426,8 @@ export default function App() {
             ...listHandlers,
             selectionMode,
             selectedIds,
+            filtered: isFiltered,
+            hasTodos: allTodos.length > 0,
           }}
         />
       ) : view === 'dashboard' ? (

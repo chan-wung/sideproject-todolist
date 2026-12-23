@@ -7,6 +7,7 @@ import { normalizeKind, kindAllowsRecurrence } from '../utils/kind';
 import { formatDate, todayStr, upcomingOccurrences } from '../utils/date';
 import ConfirmModal from './ConfirmModal';
 import DatePicker from './DatePicker';
+import EmptyState from './EmptyState';
 import FieldError from './FieldError';
 import { RepeatIcon } from './icons';
 
@@ -238,9 +239,7 @@ export default function RecurrenceSeriesModal({ isOpen, onClose, seriesList, tod
 
         <div className="recurrence-modal__body">
           {ordered.length === 0 ? (
-            <div className="recurrence-modal__empty">
-              등록된 반복 일정이 없습니다. 위에서 추가하거나, 할 일을 만들 때 반복 주기를 지정하세요.
-            </div>
+            <EmptyState>등록된 반복 일정이 없습니다. 위에서 추가하거나, 할 일을 만들 때 반복 주기를 지정하세요.</EmptyState>
           ) : (
             <ul className="recurrence-modal__list">
               {ordered.map(s => {

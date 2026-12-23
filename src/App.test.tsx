@@ -165,6 +165,28 @@ describe('App 통합', () => {
     });
   });
 
+  it('검색 결과가 없을 때 조건 초기화를 누르면 목록이 돌아오고, 보고 있던 완료 상태 탭은 그대로다', () => {
+    localStorage.setItem('todolist-items', JSON.stringify([
+      todo('a', '진행 중 업무'), todo('b', '끝난 업무', { completed: true, completedAt: '2026-11-03T10:00:00' }),
+    ]));
+    const { container } = render(<App />);
+    const titles = () => Array.from(container.querySelectorAll('.todo-item__txt'), el => el.textContent);
+    const search = () => screen.getByRole('searchbox', { name: '할일 검색' }) as HTMLInputElement;
+    const pressed = (group: string) => within(screen.getByRole('group', { name: group })).getAllByRole('button', { pressed: true }).map(b => b.textContent);
+
+    fireEvent.click(within(screen.getByRole('group', { name: '완료 상태' })).getByRole('button', { name: '완료' }));
+    fireEvent.click(within(screen.getByRole('group', { name: '마감 조건' })).getByRole('button', { name: '반복만' }));
+    fireEvent.change(search(), { target: { value: '없는 말' } });
+    expect(titles()).toEqual([]);
+    expect(screen.getByText('조건에 맞는 할 일이 없어요.')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: '조건 초기화' }));
+    expect(titles()).toEqual(['끝난 업무']);
+    expect(search().value).toBe('');
+    expect(pressed('마감 조건')).toEqual(['전체']);
+    expect(pressed('완료 상태')).toEqual(['완료']);
+  });
+
   it('시작할 때 지워진 메모를 가리키는 연결을 정리한다', async () => {
     localStorage.setItem('todolist-memos-array', JSON.stringify([{ id: 'real', title: '메모', content: '' }]));
     localStorage.setItem('todolist-items', JSON.stringify([todo('a', '업무', { memoIds: ['real', 'ghost'] })]));

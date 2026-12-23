@@ -1,0 +1,35 @@
+// =============================================
+// EMPTY STATE (보여 줄 항목이 없을 때의 안내)
+// =============================================
+
+.empty-state {
+  padding: rem(40) rem(20);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: rem(12);
+  color: var(--color-neutral-text);
+  @include font(14);
+  line-height: 1.6;
+  text-align: center;
+
+  // 카드·팝업 안에 들어가는 한 줄 안내
+  &--inline {
+    padding: 0;
+    align-items: flex-start;
+    @include font(13);
+    text-align: left;
+  }
+
+  &__icon {
+    display: flex;
+    @include font(36);
+    line-height: 1;
+  }
+
+  &__txt {
+    max-width: 100%;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+}

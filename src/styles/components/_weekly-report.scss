@@ -33,15 +33,6 @@
   }
 
   // ── 안내 · 입력 ──
-  &__empty {
-    padding: rem(12) rem(14);
-    color: var(--txt-color-base);
-    background: var(--color-main-5);
-    border-radius: 8px;
-    @include font(13);
-    line-height: 1.6;
-  }
-
   &__reminder {
     padding: rem(12) rem(14);
     color: var(--txt-color-base);

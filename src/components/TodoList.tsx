@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type { Todo, FilterStatus, SortKey, TodoUpdates } from '../types/todo';
 import type { Memo } from '../types/memo';
 import TodoItem from './TodoItem';
+import EmptyState from './EmptyState';
 import { CheckCircleIcon, ChecklistIcon, NoteIcon } from './icons';
 import { cx } from '../utils/classNames';
 
@@ -31,6 +32,11 @@ interface Props {
   selectionMode?: boolean;
   selectedIds?: Set<string>;
   onToggleSelect?: (id: string) => void;
+  /** 검색어·마감·프로젝트·반복 조건이 걸려 있는지 (비었을 때 이유를 구분해 알려 준다) */
+  filtered?: boolean;
+  /** 조건과 상관없이 등록된 할 일이 하나라도 있는지 */
+  hasTodos?: boolean;
+  onResetFilters?: () => void;
 }
 
 const EMPTY_MESSAGES: Record<FilterStatus, { icon: ReactNode; text: string }> = {
@@ -39,19 +45,26 @@ const EMPTY_MESSAGES: Record<FilterStatus, { icon: ReactNode; text: string }> = 
   completed: { icon: <NoteIcon size="1em" />, text: '완료된 항목이 없어요.' },
 };
 
-function TodoList({ todos, filterStatus, sortKey, categories, memos, onOpenMemo, onToggle, onDelete, onPin, onCopy, onShare, onKakaoShare, onDuplicate, onUpdate, onAddSubtask, onToggleSubtask, onDeleteSubtask, onUpdateSubtask, onReorderSubtasks, onReorderTodos, onToggleSubtasksCollapsed, selectionMode, selectedIds, onToggleSelect }: Props) {
+function TodoList({ todos, filterStatus, sortKey, categories, memos, onOpenMemo, onToggle, onDelete, onPin, onCopy, onShare, onKakaoShare, onDuplicate, onUpdate, onAddSubtask, onToggleSubtask, onDeleteSubtask, onUpdateSubtask, onReorderSubtasks, onReorderTodos, onToggleSubtasksCollapsed, selectionMode, selectedIds, onToggleSelect, filtered = false, hasTodos = true, onResetFilters }: Props) {
   const manualSort = sortKey === 'manual';
   const dragFromIdRef = useRef<string | null>(null);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
 
   if (todos.length === 0) {
-    const { icon, text } = EMPTY_MESSAGES[filterStatus];
-    return (
-      <div className="todo-list__empty">
-        <span className="todo-list__empty-icon" aria-hidden="true">{icon}</span>
-        <p>{text}</p>
-      </div>
-    );
+    // 할 일이 있는데 조건 때문에 안 보이는 것이면 '모두 완료했나요?' 같은 말 대신 조건을 풀 수 있게 한다
+    if (hasTodos && filtered) {
+      return (
+        <EmptyState
+          live
+          icon={<ChecklistIcon size="1em" />}
+          action={onResetFilters && <button type="button" className="btn btn--outline btn--sm" onClick={onResetFilters}>조건 초기화</button>}
+        >
+          조건에 맞는 할 일이 없어요.
+        </EmptyState>
+      );
+    }
+    const { icon, text } = EMPTY_MESSAGES[hasTodos ? filterStatus : 'all'];
+    return <EmptyState live icon={icon}>{text}</EmptyState>;
   }
 
   return (

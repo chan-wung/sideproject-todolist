@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import type { Todo, CompletionLogEntry } from '../types/todo';
 import { useDayChange } from '../hooks/useDayChange';
 import { usePersistentState } from '../hooks/usePersistentState';
+import EmptyState from '../components/EmptyState';
 import PeriodNav from '../components/PeriodNav';
 import PageHead from '../components/PageHead';
 import { formatReportDate, startOfWeek, todayStr } from '../utils/date';
@@ -121,9 +122,9 @@ export default function WeeklyReportPage({ todos, completionLog, onCopy, drafts,
           )}
 
           {report.isEmpty && edited === null && (
-            <p className="weekly-report__empty">
+            <EmptyState inline>
               이 주에 완료한 일이 없습니다. 할 일을 완료하거나, 매주 하는 일은 종류를 “정기 업무”로, 연차는 “연차·휴가”로 등록해 보세요.
-            </p>
+            </EmptyState>
           )}
 
           <div className="weekly-report__tools">

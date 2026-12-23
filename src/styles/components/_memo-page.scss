@@ -448,15 +448,6 @@
     }
   }
 
-  &__empty {
-    height: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    color: $gray9;
-    @include font(15);
-  }
-
   &__linked {
     padding: rem(10) rem(14);
     display: flex;
@@ -505,11 +496,5 @@
     border: 1px solid var(--color-border);
     border-radius: 8px;
     overflow-y: auto;
-  }
-
-  &__linked-empty {
-    padding: rem(4) 0;
-    color: $gray9;
-    @include font(12);
   }
 }

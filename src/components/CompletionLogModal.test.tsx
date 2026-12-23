@@ -83,4 +83,15 @@ describe('CompletionLogModal — 이력 한 건 삭제', () => {
     }
   });
 
+  it('검색 결과가 없으면 조건을 한 번에 풀 수 있다', () => {
+    const { getByRole, getAllByRole, queryAllByRole } = setup();
+    fireEvent.change(getByRole('combobox', { name: '프로젝트 필터' }), { target: { value: '가나시청' } });
+    fireEvent.change(getByRole('searchbox', { name: '완료 이력 검색' }), { target: { value: '없는 말' } });
+    expect(getByRole('status').textContent).toBe('검색 조건에 맞는 기록이 없습니다.');
+    expect(queryAllByRole('button', { name: '이 이력 삭제' })).toHaveLength(0);
+
+    fireEvent.click(getByRole('button', { name: '조건 초기화' }));
+    expect(getAllByRole('button', { name: '이 이력 삭제' })).toHaveLength(2);
+    expect((getByRole('combobox', { name: '프로젝트 필터' }) as HTMLSelectElement).value).toBe('all');
+  });
 });

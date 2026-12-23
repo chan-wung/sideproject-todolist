@@ -173,13 +173,6 @@ dialog.completion-log-modal {
     overflow-y: auto;
   }
 
-  &__empty {
-    padding: rem(48) 0;
-    color: $gray9;
-    text-align: center;
-    @include font(14);
-  }
-
   &__group {
     display: flex;
     flex-direction: column;

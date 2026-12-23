@@ -127,11 +127,6 @@
     white-space: nowrap;
   }
 
-  &__empty {
-    color: var(--txt-color-base);
-    @include font(13);
-  }
-
   &__hint {
     color: var(--txt-color-base);
     @include font(12);

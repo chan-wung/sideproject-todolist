@@ -1,6 +1,5 @@
-import { useState } from 'react';
 import { usePersistentState } from './usePersistentState';
-import { useDayChange } from './useDayChange';
+import { useToday } from './useToday';
 import { backupReminder } from '../utils/backup';
 import { todayStr } from '../utils/date';
 
@@ -12,10 +11,7 @@ const SNOOZE_KEY = 'todolist-backup-snooze';
 export function useBackupReminder(hasData: boolean) {
   const [lastBackup, setLastBackup] = usePersistentState<string | null>(LAST_BACKUP_KEY, null);
   const [snoozedOn, setSnoozedOn] = usePersistentState<string | null>(SNOOZE_KEY, null);
-  const [today, setToday] = useState(todayStr);
-
-  // 자정이 지나면 '내일 다시 알림'이 풀리도록 날짜를 새로 읽는다.
-  useDayChange(() => setToday(todayStr()));
+  const today = useToday(); // 자정이 지나면 '내일 다시 알림'이 풀린다
 
   return {
     lastBackup,

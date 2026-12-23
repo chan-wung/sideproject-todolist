@@ -317,8 +317,7 @@
     line-height: 1.5;
   }
 
-  &__edit-select,
-  &__edit-date {
+  &__edit-select {
     width: 100%;
     height: rem(45);
     padding: 0 rem(28) 0 rem(10);
@@ -353,11 +352,6 @@
       background: svgIcoArrowDown(#fff, var(--color-success)) calc(100% - 8px) 50% / 10px no-repeat; 
       border-color: var(--color-success);
     }
-  }
-
-  &__edit-date {
-    padding: 0 rem(10);
-    background: var(--color-white);
   }
 
   &__edit-actions {

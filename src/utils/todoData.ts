@@ -1,5 +1,6 @@
 // 할 일·완료 이력의 저장 데이터 검증과 옛 형식 마이그레이션. localStorage에서 읽을 때와 백업 파일을 가져올 때 같이 쓴다.
 import type { Todo, CompletionLogEntry } from '../types/todo';
+import { DEFAULT_CATEGORY } from '../constants/labels';
 import { normalizeKind } from './kind';
 import { isValidDateStr, isValidTimestamp } from './date';
 
@@ -46,7 +47,7 @@ export function validateTodos(incoming: unknown): Todo[] | null {
     const migrated = migrateTodo(o);
     const priority = normalizePriority(migrated.priority);
     const completed = typeof migrated.completed === 'boolean' ? migrated.completed : false;
-    const category = typeof migrated.category === 'string' ? migrated.category : '기본';
+    const category = typeof migrated.category === 'string' ? migrated.category : DEFAULT_CATEGORY;
     const createdAt = typeof migrated.createdAt === 'string' ? migrated.createdAt : new Date().toISOString();
     
     const subtasks = Array.isArray(migrated.subtasks) ? parseSubtasks(migrated.subtasks) : undefined;
@@ -95,7 +96,7 @@ export function validateCompletionLog(incoming: unknown): CompletionLogEntry[] |
   return incoming.map((o: any) => ({
     id: o.id,
     text: o.text,
-    category: typeof o.category === 'string' ? o.category : '기본',
+    category: typeof o.category === 'string' ? o.category : DEFAULT_CATEGORY,
     priority: normalizePriority(o.priority),
     completedAt: o.completedAt,
     kind: normalizeKind(o.kind),

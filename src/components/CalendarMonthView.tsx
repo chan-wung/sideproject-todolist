@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { WEEKDAYS } from '../hooks/useCalendarMonth';
+import { WEEKDAYS } from '../utils/date';
 import type { MonthLayout } from '../utils/calendar';
 import { itemClass, weekendMod } from '../utils/calendarClass';
 import { cx } from '../utils/classNames';

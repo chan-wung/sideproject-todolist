@@ -2,14 +2,14 @@ import type { Todo, RecurrenceSeries, RecurrenceFrequency } from '../types/todo'
 import { addDaysStr, occurrencesInRange, isValidDateStr, isValidTimestamp, toLocalDateStr } from './date';
 import { generateId } from './id';
 import { normalizeKind } from './kind';
-
-const FREQUENCIES: RecurrenceFrequency[] = ['daily', 'weekly', 'monthly'];
+import { normalizePriority } from './todoData';
+import { DEFAULT_CATEGORY, FREQUENCY_OPTIONS } from '../constants/labels';
 
 // 매일 반복은 오래 앱을 안 열었을 때 폭주하지 않도록 최근 N일치만 소급 생성한다.
 export const DAILY_CATCHUP_DAYS = 14;
 
 export function isRecurrenceFrequency(v: unknown): v is RecurrenceFrequency {
-  return typeof v === 'string' && (FREQUENCIES as string[]).includes(v);
+  return typeof v === 'string' && (FREQUENCY_OPTIONS as string[]).includes(v);
 }
 
 // 종료일이 이미 지났는지 (종료일 당일까지는 회차가 생긴다)
@@ -200,8 +200,8 @@ export function validateRecurrenceSeries(incoming: unknown): RecurrenceSeries[] 
   return incoming.map((o: any) => ({
     id: o.id,
     text: o.text,
-    category: typeof o.category === 'string' ? o.category : '기본',
-    priority: ['low', 'medium', 'high'].includes(o.priority) ? o.priority : 'medium',
+    category: typeof o.category === 'string' ? o.category : DEFAULT_CATEGORY,
+    priority: normalizePriority(o.priority),
     frequency: o.frequency,
     anchorDate: o.anchorDate,
     subtasksTemplate: Array.isArray(o.subtasksTemplate)

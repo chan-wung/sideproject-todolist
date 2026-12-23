@@ -9,6 +9,7 @@ import LeaveFields from './LeaveFields';
 import { PaperclipIcon } from './icons';
 import { isImeComposing } from '../utils/ime';
 import { EMPTY_TODO_DRAFT, type TodoDraft } from '../utils/todoDraft';
+import { useToast } from '../hooks/useToast';
 
 interface Props {
   /** 처음 보여 줄 쓰던 내용. 주면 화면을 옮겼다 돌아와도 이어서 쓸 수 있다 */
@@ -55,19 +56,14 @@ export default function TodoInput({ draft: initialDraft, onDraftChange, resetTok
   const setRecurrence = (v: Todo['recurrence']) => patchDraft({ recurrence: v });
   const setKind = (v: TodoKind) => patchDraft({ kind: v });
   const setLeave = (v: LeaveInput) => patchDraft({ leave: v });
-  const [toast, setToast] = useState('');
-  const [toastKey, setToastKey] = useState(0);
+  const { toast, showToast, clearToast } = useToast();
+  const warn = (message: string) => showToast({ message });
   const [isExpanded, setIsExpanded] = useState(false);
 
   const isLeave = kind === 'leave';
   // 연차는 날짜가 꼭 필요하니 상세 옵션이 접혀 있어도 펼쳐 둔다
   const optionsOpen = isExpanded || isLeave;
   const leaveState = leaveStatus(leave, dueDate ? leaveTitlesOn(dueDate) : []);
-
-  function warn(message: string) {
-    setToast(message);
-    setToastKey(k => k + 1);
-  }
 
   // 등록에 성공하면 쓰던 내용을 지운다
   function resetForm() {
@@ -113,7 +109,7 @@ export default function TodoInput({ draft: initialDraft, onDraftChange, resetTok
 
   return (
     <form className="todo-input" onSubmit={handleSubmit}>
-      {toast && <Toast key={toastKey} message={toast} onClose={() => setToast('')} />}
+      {toast && <Toast key={toast.id} message={toast.message} onClose={clearToast} />}
 
       {!isLeave && (
         <button

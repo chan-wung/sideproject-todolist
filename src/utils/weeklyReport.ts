@@ -1,5 +1,6 @@
 import type { Todo, CompletionLogEntry, TodoKind } from '../types/todo';
-import { addDaysStr, endOfWeek, formatReportDate, toLocalDateStr, weekOfMonthLabel } from './date';
+import { DEFAULT_CATEGORY } from '../constants/labels';
+import { addDaysStr, endOfWeek, formatReportDate, isInRange, toLocalDateStr, weekOfMonthLabel } from './date';
 import { normalizeKind } from './kind';
 
 // 주간보고 양식 (엑셀 한 칸에 들어가는 여러 줄):
@@ -8,9 +9,6 @@ import { normalizeKind } from './kind';
 //   (빈 줄)
 //   [춘천시청] 유지보수(홈페이지 수정요청)   ← 일반 업무: [프로젝트] 내용, 날짜 없음
 //   - 메인 배너 교체                          ← 하위 항목이 있으면 그 줄 아래에 '- 내용'으로 이어 붙인다(끌 수 있음)
-
-// 프로젝트를 따로 정하지 않았을 때 들어가는 기본값. 보고서에서는 대괄호를 붙이지 않는다.
-const DEFAULT_CATEGORY = '기본';
 
 export interface WeeklyReport {
   weekStart: string; // 월요일 YYYY-MM-DD
@@ -75,10 +73,6 @@ function fromLog(e: CompletionLogEntry): ReportItem {
   };
 }
 
-function inWeek(date: string | undefined, weekStart: string, weekEnd: string): boolean {
-  return !!date && date >= weekStart && date <= weekEnd;
-}
-
 function routineLine(item: ReportItem): string {
   const done = item.text.endsWith('완료') ? item.text : `${item.text} 완료`;
   return `${formatReportDate(item.doneDate)} ${done}`;
@@ -129,12 +123,12 @@ export function buildWeeklyReport(input: {
 
   for (const item of items) {
     if (item.kind === 'leave') {
-      if (inWeek(item.dueDate, weekStart, weekEnd)) {
+      if (isInRange(item.dueDate, weekStart, weekEnd)) {
         dated.push({ date: item.dueDate!, order: item.doneAt, line: `${formatReportDate(item.dueDate!)} ${item.text}`, subs: [] }); // 연차는 이름·시각·사유가 제목에 다 들어 있다
       }
       continue;
     }
-    if (!item.completed || !inWeek(item.doneDate, weekStart, weekEnd)) continue;
+    if (!item.completed || !isInRange(item.doneDate, weekStart, weekEnd)) continue;
 
     if (item.kind === 'routine') {
       dated.push({ date: item.doneDate, order: item.doneAt, line: routineLine(item), subs: item.subtasks });

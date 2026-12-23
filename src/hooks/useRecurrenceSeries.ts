@@ -7,6 +7,7 @@ import { generateId } from '../utils/id';
 import { normalizeKind } from '../utils/kind';
 import { readStorage, writeStorage } from '../utils/storage';
 import { useDayChange } from './useDayChange';
+import { DEFAULT_CATEGORY } from '../constants/labels';
 import { SERIES_KEY } from '../constants/storageKeys';
 
 const SERIES_STORAGE_KEY = SERIES_KEY;
@@ -39,21 +40,14 @@ export function useRecurrenceSeries(
     }
   }, [todosRef, setTodos]);
 
-  // 자정이 지났을 때도 같은 함수로 회차를 만든다 (탭 복귀는 아래 이벤트가 맡는다).
+  // 자정이 지나거나 탭으로 돌아오면 그동안 도래한 회차를 만든다.
   useDayChange(() => applyMaterialize(recurrenceSeriesRef.current));
 
-  // 앱을 열어둔 채 날짜가 바뀌었을 때에도 회차가 생기도록, 창이 다시 활성화되면 점검한다.
+  // 탭은 그대로 두고 다른 프로그램에 다녀온 때에도 점검한다 (이때는 창의 focus만 온다).
   useEffect(() => {
-    function check() {
-      if (document.visibilityState !== 'visible') return; // 탭이 숨겨질 때 오는 visibilitychange는 무시
-      applyMaterialize(recurrenceSeriesRef.current);
-    }
+    const check = () => applyMaterialize(recurrenceSeriesRef.current);
     window.addEventListener('focus', check);
-    document.addEventListener('visibilitychange', check);
-    return () => {
-      window.removeEventListener('focus', check);
-      document.removeEventListener('visibilitychange', check);
-    };
+    return () => window.removeEventListener('focus', check);
   }, [applyMaterialize]);
 
   function addRecurrenceSeries(input: {
@@ -70,7 +64,7 @@ export function useRecurrenceSeries(
     const series: RecurrenceSeries = {
       id: generateId(),
       text,
-      category: input.category.trim() || '기본',
+      category: input.category.trim() || DEFAULT_CATEGORY,
       priority: input.priority,
       frequency: input.frequency,
       anchorDate: input.anchorDate,

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { fieldErrorProps, useFieldErrors } from '../hooks/useFieldErrors';
 import { useModalDialog } from '../hooks/useModalDialog';
-import { PRIORITY_LABEL, PRIORITY_OPTIONS, FREQUENCY_LABEL, FREQUENCY_OPTIONS, KIND_LABEL, KIND_OPTIONS } from '../constants/labels';
+import { DEFAULT_CATEGORY, PRIORITY_LABEL, PRIORITY_OPTIONS, FREQUENCY_LABEL, FREQUENCY_OPTIONS, KIND_LABEL, KIND_OPTIONS } from '../constants/labels';
 import type { Todo, RecurrenceSeries, RecurrenceFrequency, TodoKind } from '../types/todo';
 import { normalizeKind, kindAllowsRecurrence } from '../utils/kind';
 import { isPastEnd } from '../utils/recurrence';
@@ -186,7 +186,7 @@ export default function RecurrenceSeriesModal({ isOpen, onClose, seriesList, tod
     if (!editingId || showEditErrors(missingFields(editForm))) return;
     onUpdate(editingId, {
       text: editForm.text.trim(),
-      category: editForm.category.trim() || '기본',
+      category: editForm.category.trim() || DEFAULT_CATEGORY,
       priority: editForm.priority,
       frequency: editForm.frequency,
       anchorDate: editForm.anchorDate,

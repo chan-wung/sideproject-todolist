@@ -1,5 +1,6 @@
 import type { Todo, CompletionLogEntry } from '../types/todo';
-import { endOfWeek, startOfWeek, weekOfMonthLabel } from './date';
+import { DEFAULT_CATEGORY } from '../constants/labels';
+import { endOfWeek, isInRange, startOfWeek, weekOfMonthLabel } from './date';
 import { normalizeKind } from './kind';
 import { collectReportItems, shiftWeek } from './weeklyReport';
 
@@ -36,10 +37,6 @@ export interface DashboardStats {
 
 export const TREND_WEEKS = 6;
 
-function inRange(date: string | undefined, from: string, to: string): boolean {
-  return !!date && date >= from && date <= to;
-}
-
 function toDashboardTodo(t: Todo): DashboardTodo {
   return { id: t.id, text: t.text, category: t.category, dueDate: t.dueDate as string };
 }
@@ -56,12 +53,12 @@ export function buildDashboardStats(input: {
   const weekEnd = endOfWeek(weekStart);
 
   const done = collectReportItems(todos, completionLog).filter(i => i.completed && i.kind !== 'leave');
-  const countIn = (from: string, to: string) => done.filter(i => inRange(i.doneDate, from, to)).length;
+  const countIn = (from: string, to: string) => done.filter(i => isInRange(i.doneDate, from, to)).length;
 
   const categoryCount = new Map<string, number>();
   for (const i of done) {
-    if (!inRange(i.doneDate, weekStart, weekEnd)) continue;
-    const category = i.category.trim() || '기본';
+    if (!isInRange(i.doneDate, weekStart, weekEnd)) continue;
+    const category = i.category.trim() || DEFAULT_CATEGORY;
     categoryCount.set(category, (categoryCount.get(category) ?? 0) + 1);
   }
   const byCategory = [...categoryCount.entries()]
@@ -80,12 +77,12 @@ export function buildDashboardStats(input: {
     .map(toDashboardTodo);
 
   const pendingRoutines = todos
-    .filter(t => !t.completed && normalizeKind(t.kind) === 'routine' && inRange(t.dueDate, weekStart, weekEnd))
+    .filter(t => !t.completed && normalizeKind(t.kind) === 'routine' && isInRange(t.dueDate, weekStart, weekEnd))
     .sort((a, b) => (a.dueDate as string).localeCompare(b.dueDate as string))
     .map(toDashboardTodo);
 
   const leaveThisWeek = todos
-    .filter(t => normalizeKind(t.kind) === 'leave' && inRange(t.dueDate, weekStart, weekEnd))
+    .filter(t => normalizeKind(t.kind) === 'leave' && isInRange(t.dueDate, weekStart, weekEnd))
     .map(t => ({ date: t.dueDate as string, text: t.text }))
     .sort((a, b) => a.date.localeCompare(b.date));
 

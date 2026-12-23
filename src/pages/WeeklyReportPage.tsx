@@ -1,12 +1,12 @@
 import { useMemo, useRef, useState } from 'react';
 import type { Todo, CompletionLogEntry } from '../types/todo';
-import { useDayChange } from '../hooks/useDayChange';
 import { usePersistentState } from '../hooks/usePersistentState';
+import { useToday } from '../hooks/useToday';
 import EmptyState from '../components/EmptyState';
 import Notice, { NoticeButton } from '../components/Notice';
 import PeriodNav from '../components/PeriodNav';
 import PageHead from '../components/PageHead';
-import { formatReportDate, startOfWeek, todayStr } from '../utils/date';
+import { formatMonthDot, startOfWeek, todayStr } from '../utils/date';
 import { buildWeeklyReport, mergeMissingBlocks, missingReportBlocks, shiftWeek } from '../utils/weeklyReport';
 
 interface Props {
@@ -20,18 +20,12 @@ interface Props {
   hasUnreportedLastWeek: boolean;
 }
 
-// '2026.11.2' → '11.2'
-const monthDay = (dateStr: string) => formatReportDate(dateStr).slice(5);
-
 // 한 주(월~일)에 완료한 일을 주간보고 양식으로 모아 보여 주고, 엑셀 한 칸에 붙여넣을 수 있게 복사한다.
 export default function WeeklyReportPage({ todos, completionLog, onCopy, drafts, onSaveDraft, onResetDraft, onMarkCopied, hasUnreportedLastWeek }: Props) {
-  const [today, setToday] = useState(todayStr);
+  const today = useToday(); // 자정이 지나거나 탭으로 돌아오면 '이번 주' 판단을 새로 한다
   const [weekStart, setWeekStart] = useState(() => startOfWeek(todayStr()));
   // 하위 항목(제목 아래 '- 내용')을 보고서에 함께 넣을지. 고른 값은 기억한다.
   const [includeSubtasks, setIncludeSubtasks] = usePersistentState<boolean>('todolist-pref-report-subtasks', true);
-
-  // 자정이 지나거나 탭으로 돌아오면 '이번 주' 판단을 새로 한다.
-  useDayChange(() => setToday(todayStr()));
 
   const report = useMemo(
     () => buildWeeklyReport({ weekStart, todos, completionLog, includeSubtasks }),
@@ -86,7 +80,7 @@ export default function WeeklyReportPage({ todos, completionLog, onCopy, drafts,
         <div className="weekly-report__wrap">
           <PeriodNav
             title={`${year}년 ${report.label}`}
-            sub={`${monthDay(report.weekStart)} ~ ${monthDay(report.weekEnd)}`}
+            sub={`${formatMonthDot(report.weekStart)} ~ ${formatMonthDot(report.weekEnd)}`}
             prevLabel="지난주"
             nextLabel="다음주"
             todayLabel="이번 주"

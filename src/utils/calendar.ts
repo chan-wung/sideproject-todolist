@@ -1,5 +1,6 @@
 import type { Todo, RecurrenceSeries, TodoKind, CompletionLogEntry } from '../types/todo';
-import { occurrencesInRange, addDaysStr, dateStr, daysInMonth, toLocalDateStr } from './date';
+import { PRIORITY_ORDER } from '../constants/labels';
+import { occurrencesInRange, addDaysStr, dateStr, daysInMonth, formatMonthDot, toLocalDateStr } from './date';
 import { normalizeKind } from './kind';
 import { leaveTimeRange } from './leave';
 
@@ -23,7 +24,6 @@ export interface CalendarItem {
 }
 
 const KIND_ORDER: Record<TodoKind, number> = { leave: 0, routine: 1, task: 2 };
-const PRIORITY_ORDER: Record<Todo['priority'], number> = { high: 0, medium: 1, low: 2 };
 
 // 같은 날 안의 순서: 연차 → 정기 업무 → 일반 업무, 미완료가 완료보다 앞, 그다음 우선순위
 function compareItems(a: CalendarItem, b: CalendarItem): number {
@@ -134,8 +134,7 @@ export function itemsOnDate(items: CalendarItem[], date: string): CalendarItem[]
 // '11.3 ~ 11.5' 같은 기간 표기. 하루짜리면 빈 문자열.
 export function formatPeriod(item: Pick<CalendarItem, 'start' | 'end'>): string {
   if (item.start === item.end) return '';
-  const md = (d: string) => `${Number(d.slice(5, 7))}.${Number(d.slice(8, 10))}`;
-  return `${md(item.start)} ~ ${md(item.end)}`;
+  return `${formatMonthDot(item.start)} ~ ${formatMonthDot(item.end)}`;
 }
 
 // ── 달력에 띠를 놓는 배치 ──

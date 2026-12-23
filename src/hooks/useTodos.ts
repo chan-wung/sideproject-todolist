@@ -7,10 +7,11 @@ import { generateId } from '../utils/id';
 import { normalizeKind } from '../utils/kind';
 import { moveItem } from '../utils/list';
 import { readStorage, writeStorage } from '../utils/storage';
+import { DEFAULT_CATEGORY } from '../constants/labels';
 import { TODOS_KEY, COMPLETION_LOG_KEY } from '../constants/storageKeys';
 import { validateTodos, validateCompletionLog, toCompletionLogEntry } from '../utils/todoData';
 import { filterTodos, sortTodos } from '../utils/todoFilter';
-import { withValidMemoLinks } from '../utils/todoOps';
+import { pruneMemoLinksIn, withValidMemoLinks } from '../utils/todoOps';
 import { completePastLeaves } from '../utils/leave';
 import { useRecurrenceSeries } from './useRecurrenceSeries';
 import { useDayChange } from './useDayChange';
@@ -140,7 +141,7 @@ export function useTodos() {
   ) {
     if (!text.trim()) return;
     const trimmed = text.trim();
-    const cat = category.trim() || '기본';
+    const cat = category.trim() || DEFAULT_CATEGORY;
 
     // 연차·휴가는 하루짜리이고 반복할 수 없다 (입력창이 숨겨 주더라도 여기서도 지킨다)
     const isLeave = normalizeKind(kind) === 'leave';
@@ -228,7 +229,7 @@ export function useTodos() {
     const series: RecurrenceSeries = {
       id: generateId(),
       text: merged.text.trim() || merged.text,
-      category: merged.category || '기본',
+      category: merged.category || DEFAULT_CATEGORY,
       priority: merged.priority,
       frequency,
       anchorDate,
@@ -500,26 +501,8 @@ export function useTodos() {
   const pruneMemoLinks = useCallback((validMemoIds: string[]) => {
     const validSet = new Set(validMemoIds);
     validMemoIdsRef.current = validSet;
-    setTodos(prev => {
-      let changed = false;
-      const next = prev.map(t => {
-        const pruned = withValidMemoLinks(t, validSet);
-        if (pruned !== t) changed = true;
-        return pruned;
-      });
-      return changed ? next : prev;
-    });
-    setRecurrenceSeries(prev => {
-      let changed = false;
-      const next = prev.map(s => {
-        if (!s.memoIds || s.memoIds.length === 0) return s;
-        const filtered = s.memoIds.filter(id => validSet.has(id));
-        if (filtered.length === s.memoIds.length) return s;
-        changed = true;
-        return { ...s, memoIds: filtered.length > 0 ? filtered : undefined };
-      });
-      return changed ? next : prev;
-    });
+    setTodos(prev => pruneMemoLinksIn(prev, validSet));
+    setRecurrenceSeries(prev => pruneMemoLinksIn(prev, validSet));
   }, [setRecurrenceSeries]);
 
   return {

@@ -54,13 +54,13 @@ export function diffDays(from: string, to: string): number {
   return Math.round((parseLocalDate(to).getTime() - parseLocalDate(from).getTime()) / MS_PER_DAY);
 }
 
-// '2026-11-04' → '11월 4일 (수)'
 // 스크린리더용 전체 날짜 이름: '2026년 11월 6일 금요일'
 export function formatFullDate(dateStr: string): string {
   const d = parseLocalDate(dateStr);
   return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${WEEKDAYS[d.getDay()]}요일`;
 }
 
+// '2026-11-04' → '11월 4일 (수)'
 export function formatMonthDayWeekday(dateStr: string): string {
   const d = parseLocalDate(dateStr);
   return `${d.getMonth() + 1}월 ${d.getDate()}일 (${WEEKDAYS[d.getDay()]})`;
@@ -70,6 +70,17 @@ export function formatMonthDayWeekday(dateStr: string): string {
 export function formatReportDate(dateStr: string): string {
   const d = parseLocalDate(dateStr);
   return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`;
+}
+
+// 연도를 뺀 짧은 표기: '2026-11-02' → '11.2'
+export function formatMonthDot(dateStr: string): string {
+  const d = parseLocalDate(dateStr);
+  return `${d.getMonth() + 1}.${d.getDate()}`;
+}
+
+// from부터 to까지(양 끝 포함) 안의 날짜인지. 날짜가 없으면 아니다
+export function isInRange(date: string | undefined, from: string, to: string): boolean {
+  return !!date && date >= from && date <= to;
 }
 
 export function formatTime(dateStr: string): string {

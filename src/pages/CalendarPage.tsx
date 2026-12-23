@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import type { Todo, RecurrenceSeries, CompletionLogEntry } from '../types/todo';
 import { CALENDAR_VIEW_LABEL, CALENDAR_VIEW_OPTIONS, type CalendarView } from '../constants/labels';
-import { useDayChange } from '../hooks/useDayChange';
+import { useToday } from '../hooks/useToday';
 import { buildCalendarItems, itemsOnDate, layoutMonth, monthRange, sundayWeekDates } from '../utils/calendar';
-import { addDaysStr, addMonthsClamped, formatMonthDayWeekday, todayStr } from '../utils/date';
+import { addDaysStr, addMonthsClamped, formatMonthDayWeekday, formatMonthDot } from '../utils/date';
 import { usePersistentState, oneOf } from '../hooks/usePersistentState';
 import PeriodNav from '../components/PeriodNav';
 import PageHead from '../components/PageHead';
@@ -30,21 +30,14 @@ const NAV_LABEL: Record<CalendarView, { prev: string; next: string }> = {
 
 const VIEW_OPTIONS = CALENDAR_VIEW_OPTIONS.map(value => ({ value, label: CALENDAR_VIEW_LABEL[value] }));
 
-// '2026-11-01' → '11.1'
-const monthDot = (date: string) => `${Number(date.slice(5, 7))}.${Number(date.slice(8, 10))}`;
-
 // 캘린더(보기 전용): 월·주·일 보기. 모든 할 일(완료·완료 정리된 것 포함), 연차, 정기 업무, 반복 일정의 앞날 예정을 보여 준다.
 // 기간이 있는 항목은 시작일부터 마감일까지 이어진 띠로 그리고, 주·일 보기에서는 시각이 적힌 시간 연차를 시간 칸에 놓는다.
 export default function CalendarPage({ todos, series, completionLog }: Props) {
-  const [today, setToday] = useState(todayStr);
+  const today = useToday();
   // 보고 있는 날짜. 월 보기에서는 그 달 안의 한 날, 주 보기에서는 그 주 안의 한 날이다.
-  const [anchor, setAnchor] = useState(todayStr);
+  const [anchor, setAnchor] = useState(today);
   const [selected, setSelected] = useState<string | null>(today);
-  const [savedView, setView] = usePersistentState<CalendarView>('todolist-pref-calendar-view', 'month', oneOf(...CALENDAR_VIEW_OPTIONS));
-  const view: CalendarView = CALENDAR_VIEW_OPTIONS.includes(savedView) ? savedView : 'month';
-
-  // 자정이 지나거나 탭으로 돌아오면 '오늘' 표시를 새로 한다.
-  useDayChange(() => setToday(todayStr()));
+  const [view, setView] = usePersistentState<CalendarView>('todolist-pref-calendar-view', 'month', oneOf(...CALENDAR_VIEW_OPTIONS));
 
   const year = Number(anchor.slice(0, 4));
   const month = Number(anchor.slice(5, 7)) - 1; // 0=1월
@@ -89,7 +82,7 @@ export default function CalendarPage({ todos, series, completionLog }: Props) {
   }
 
   const title = view === 'day' ? formatMonthDayWeekday(anchor) : `${year}년 ${month + 1}월`;
-  const sub = view === 'week' ? `${monthDot(from)} ~ ${monthDot(to)}` : undefined;
+  const sub = view === 'week' ? `${formatMonthDot(from)} ~ ${formatMonthDot(to)}` : undefined;
   const todayVisible = view === 'month' ? today.slice(0, 7) === anchor.slice(0, 7) : visibleDates.includes(today);
 
   return (

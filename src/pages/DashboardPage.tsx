@@ -1,12 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { Todo, CompletionLogEntry } from '../types/todo';
 import Badge from '../components/Badge';
 import EmptyState from '../components/EmptyState';
 import PageHead from '../components/PageHead';
-import { useDayChange } from '../hooks/useDayChange';
+import { useToday } from '../hooks/useToday';
 import ViewLink from '../components/ViewLink';
 import { buildDashboardStats, type DashboardTodo } from '../utils/dashboard';
-import { diffDays, formatMonthDayWeekday, formatReportDate, todayStr } from '../utils/date';
+import { diffDays, formatMonthDayWeekday, formatMonthDot } from '../utils/date';
+import { DEFAULT_CATEGORY } from '../constants/labels';
 
 interface Props {
   todos: Todo[];
@@ -14,9 +15,6 @@ interface Props {
 }
 
 const OVERDUE_SHOWN = 5; // 밀린 일은 오래된 순으로 이만큼만 보여 주고 나머지는 개수로 줄인다
-
-// '2026.11.2' → '11.2'
-const monthDay = (dateStr: string) => formatReportDate(dateStr).slice(5);
 
 function StatCard({ label, value, sub, tone }: { label: string; value: number; sub: string; tone?: 'danger' }) {
   return (
@@ -31,7 +29,7 @@ function StatCard({ label, value, sub, tone }: { label: string; value: number; s
 }
 
 function TodoLine({ todo, note }: { todo: DashboardTodo; note: string }) {
-  const showCategory = todo.category && todo.category !== '기본';
+  const showCategory = todo.category && todo.category !== DEFAULT_CATEGORY;
   return (
     <li className="dashboard__line">
       {showCategory && <Badge tone="main">{todo.category}</Badge>}
@@ -43,8 +41,7 @@ function TodoLine({ todo, note }: { todo: DashboardTodo; note: string }) {
 
 // 지금 상황을 한눈에: 이번 주 완료 수, 밀린 일·마감, 보고에서 빠질 수 있는 정기 업무, 프로젝트별 작업량, 주간 추이, 연차.
 export default function DashboardPage({ todos, completionLog }: Props) {
-  const [today, setToday] = useState(todayStr);
-  useDayChange(() => setToday(todayStr()));
+  const today = useToday();
 
   const stats = useMemo(
     () => buildDashboardStats({ todos, completionLog, today }),
@@ -62,7 +59,7 @@ export default function DashboardPage({ todos, completionLog }: Props) {
   return (
     <main className="dashboard">
       <PageHead title="대시보드">
-        {stats.weekStart.slice(0, 4)}년 {stats.weekLabel} ({monthDay(stats.weekStart)} ~ {monthDay(stats.weekEnd)})
+        {stats.weekStart.slice(0, 4)}년 {stats.weekLabel} ({formatMonthDot(stats.weekStart)} ~ {formatMonthDot(stats.weekEnd)})
       </PageHead>
 
       <div className="dashboard__wrap">
@@ -87,7 +84,7 @@ export default function DashboardPage({ todos, completionLog }: Props) {
               <>
                 <ul className="dashboard__list">
                   {stats.pendingRoutines.map(t => (
-                    <TodoLine key={t.id} todo={t} note={`${monthDay(t.dueDate)} 마감`} />
+                    <TodoLine key={t.id} todo={t} note={`${formatMonthDot(t.dueDate)} 마감`} />
                   ))}
                 </ul>
                 <p className="dashboard__hint">끝내지 않으면 주간보고에 날짜 줄로 들어가지 않습니다.</p>

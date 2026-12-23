@@ -105,9 +105,7 @@ export default function MemoPage({ memos, setMemos, activeId, setActiveId, todos
     if (isNowPinned) {
       nextMemos.unshift({ ...target, pinned: true });
     } else {
-      // 고정 해제 시에는 맨 뒤로 보내거나 고정된 항목들 바로 뒤에 두는 방식 중
-      // 간단하게 고정 항목들 맨 뒤(혹은 배열 맨 뒤)로 보냅니다.
-      // 여기서는 명시적으로 배열 맨 뒤로 보냅니다.
+      // 고정을 풀면 목록 맨 뒤로 보낸다
       nextMemos.push({ ...target, pinned: false });
     }
     

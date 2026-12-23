@@ -1,7 +1,5 @@
 import { useState } from 'react';
-import { daysInMonth, WEEKDAYS } from '../utils/date';
-
-export { WEEKDAYS };
+import { daysInMonth } from '../utils/date';
 
 // 'YYYY-MM-DD'가 있으면 그 달을, 없거나 비어 있으면 이번 달을 처음에 보여 준다.
 function initialMonth(anchor: string): Date {
@@ -28,6 +26,5 @@ export function useCalendarMonth(anchor: string) {
     dayCount: daysInMonth(year, month),
     goPrev: () => setCurrent(new Date(year, month - 1, 1)),
     goNext: () => setCurrent(new Date(year, month + 1, 1)),
-    goTo: (date: string) => setCurrent(initialMonth(date)), // 'YYYY-MM-DD'가 속한 달로
   };
 }

@@ -291,7 +291,7 @@ export function PushPinIcon({ size = 14 }: { size?: number }) {
   );
 }
 
-// 상단 툴바의 설정 아이콘
+// 프로필 메뉴의 설정 아이콘
 export function SettingsIcon({ size = 15 }: { size?: number | string }) {
   return (
     <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="currentColor">

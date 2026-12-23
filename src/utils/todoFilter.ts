@@ -1,8 +1,7 @@
 // 할 일 목록의 필터와 정렬. 화면 상태(필터 값)를 받아 새 배열을 돌려주는 순수 함수.
 import type { Todo, FilterStatus, SortKey, DueScope } from '../types/todo';
+import { PRIORITY_ORDER } from '../constants/labels';
 import { isToday, isThisWeek, isOverdue } from './date';
-
-const PRIORITY_ORDER: Record<Todo['priority'], number> = { high: 0, medium: 1, low: 2 };
 
 export interface TodoFilters {
   filterStatus: FilterStatus;

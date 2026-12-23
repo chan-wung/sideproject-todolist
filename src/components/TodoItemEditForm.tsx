@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { PRIORITY_LABEL, PRIORITY_OPTIONS, FREQUENCY_LABEL, FREQUENCY_OPTIONS, KIND_LABEL, KIND_OPTIONS } from '../constants/labels';
+import { DEFAULT_CATEGORY, PRIORITY_LABEL, PRIORITY_OPTIONS, FREQUENCY_LABEL, FREQUENCY_OPTIONS, KIND_LABEL, KIND_OPTIONS } from '../constants/labels';
 import type { Todo, TodoKind, TodoUpdates } from '../types/todo';
 import { normalizeKind, kindAllowsRecurrence, kindRequiresDate, dueDateLabel } from '../utils/kind';
 import type { Memo } from '../types/memo';
@@ -56,7 +56,7 @@ export default function TodoItemEditForm({ todo, categories, memos, onSave, onCa
       priority: isLeave ? 'medium' : editPriority,
       startDate: usesStart && editStartDate ? editStartDate : undefined,
       dueDate: editDueDate || undefined,
-      category: isLeave ? '기본' : editCategory.trim() || '기본',
+      category: isLeave ? DEFAULT_CATEGORY : editCategory.trim() || DEFAULT_CATEGORY,
       recurrence: kindAllowsRecurrence(editKind) && editRecurrence !== 'none' ? editRecurrence : undefined,
       memoIds: editMemoIds.length > 0 ? editMemoIds : undefined,
       kind: editKind,

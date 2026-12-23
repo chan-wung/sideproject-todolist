@@ -1,5 +1,5 @@
 import type { KeyboardEvent, ReactNode, RefObject } from 'react';
-import { WEEKDAYS } from '../hooks/useCalendarMonth';
+import { WEEKDAYS } from '../utils/date';
 import { CalendarIcon, ClearIcon } from './icons';
 import { cx } from '../utils/classNames';
 

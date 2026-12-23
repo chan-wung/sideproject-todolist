@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   isToday, isOverdue, isThisWeek, formatDate,
   addMonthsClamped, addDaysStr, nthOccurrence, occurrencesInRange, upcomingOccurrences,
-  yearProgress, startOfWeek, endOfWeek, weekOfMonthLabel, formatReportDate, toLocalDateStr, dateStr, diffDays, formatMonthDayWeekday, WEEKDAYS, normalizeRange,
+  yearProgress, startOfWeek, endOfWeek, weekOfMonthLabel, formatReportDate, formatMonthDot, isInRange, toLocalDateStr, dateStr, diffDays, formatMonthDayWeekday, WEEKDAYS, normalizeRange,
 } from './date';
 
 describe('yearProgress', () => {
@@ -135,6 +135,18 @@ describe('주간보고용 날짜 함수', () => {
     expect(weekOfMonthLabel('2026-10-26')).toBe('10월 4주');
     expect(weekOfMonthLabel('2026-11-02')).toBe('11월 1주');
     expect(weekOfMonthLabel('2026-11-30')).toBe('11월 5주');
+  });
+
+  it('formatMonthDot: 연도를 빼고 월·일만 0 없이 적는다', () => {
+    expect(formatMonthDot('2026-11-02')).toBe('11.2');
+    expect(formatMonthDot('2026-01-31')).toBe('1.31');
+  });
+
+  it('isInRange: 양 끝 날짜를 포함하고, 날짜가 없으면 아니다', () => {
+    expect(isInRange('2026-11-02', '2026-11-02', '2026-11-08')).toBe(true);
+    expect(isInRange('2026-11-08', '2026-11-02', '2026-11-08')).toBe(true);
+    expect(isInRange('2026-11-09', '2026-11-02', '2026-11-08')).toBe(false);
+    expect(isInRange(undefined, '2026-11-02', '2026-11-08')).toBe(false);
   });
 
   it('formatReportDate: 월·일에 0을 붙이지 않는다', () => {

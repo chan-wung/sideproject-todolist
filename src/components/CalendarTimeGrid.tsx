@@ -3,7 +3,6 @@ import { WEEKDAYS } from '../utils/date';
 import { layoutTimed, layoutWeek, timedRange, type CalendarItem } from '../utils/calendar';
 import { itemClass, weekendMod } from '../utils/calendarClass';
 import { cx } from '../utils/classNames';
-import { leaveTimeRange } from '../utils/leave';
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
 const FIRST_VISIBLE_HOUR = 8; // 처음 열 때 맨 위에 보이는 시각
@@ -111,24 +110,21 @@ export default function CalendarTimeGrid({ dates, items, today, selected, onSele
           </div>
           {dates.map((date, i) => (
             <div key={date} className={cx('calendar__time-col', date === today ? 'calendar__time-col--today' : '')}>
-              {columns[i].map(block => {
-                const range = leaveTimeRange(block.item.text);
-                return (
-                  <div
-                    key={block.item.key}
-                    className={itemClass(block.item, 'calendar__event')}
-                    style={{
-                      top: `${(block.startMin / 1440) * 100}%`,
-                      height: `${((block.endMin - block.startMin) / 1440) * 100}%`,
-                      left: `${(block.column / block.columns) * 100}%`,
-                      width: `${100 / block.columns}%`,
-                    }}
-                    title={range ? `${range.start}~${range.end} ${block.item.text}` : block.item.text}
-                  >
-                    {block.item.text}
-                  </div>
-                );
-              })}
+              {columns[i].map(block => (
+                <div
+                  key={block.item.key}
+                  className={itemClass(block.item, 'calendar__event')}
+                  style={{
+                    top: `${(block.startMin / 1440) * 100}%`,
+                    height: `${((block.endMin - block.startMin) / 1440) * 100}%`,
+                    left: `${(block.column / block.columns) * 100}%`,
+                    width: `${100 / block.columns}%`,
+                  }}
+                  title={block.item.text}
+                >
+                  {block.item.text}
+                </div>
+              ))}
               {date === today && <div className="calendar__now" style={{ top: `${(now / 1440) * 100}%` }} aria-hidden="true" />}
             </div>
           ))}

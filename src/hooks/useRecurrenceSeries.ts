@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import type { Todo, RecurrenceSeries, RecurrenceFrequency, TodoKind } from '../types/todo';
 import { todayStr } from '../utils/date';
-import { materializeDueOccurrences, validateRecurrenceSeries } from '../utils/recurrence';
+import { isPastEnd, materializeDueOccurrences, validateRecurrenceSeries } from '../utils/recurrence';
 import { generateId } from '../utils/id';
 import { normalizeKind } from '../utils/kind';
 import { readStorage, writeStorage } from '../utils/storage';
@@ -101,7 +101,7 @@ export function useRecurrenceSeries(
       if (scheduleChanged) {
         // 오늘까지는 이미 채워진 것으로 보고, 앞으로의 회차만 새 규칙으로 생성한다.
         next.lastMaterializedDate = todayStr();
-        next.status = 'active';
+        next.status = isPastEnd(next, todayStr()) ? 'ended' : 'active'; // 종료일이 지났으면 어차피 다음 점검 때 종료된다
       }
       return next;
     }));
@@ -114,9 +114,11 @@ export function useRecurrenceSeries(
     ));
   }
 
+  // 시리즈를 다시 시작한다. 종료일이 이미 지났으면 지운다. 그대로 두면 다음 점검 때 말없이 다시 종료된다.
   function resumeRecurrenceSeries(id: string) {
+    const today = todayStr();
     setRecurrenceSeries(prev => prev.map(s =>
-      s.id === id ? { ...s, status: 'active', lastMaterializedDate: todayStr() } : s
+      s.id === id ? { ...s, status: 'active', lastMaterializedDate: today, endDate: isPastEnd(s, today) ? undefined : s.endDate } : s
     ));
   }
 

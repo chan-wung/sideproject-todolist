@@ -12,6 +12,11 @@ export function isRecurrenceFrequency(v: unknown): v is RecurrenceFrequency {
   return typeof v === 'string' && (FREQUENCIES as string[]).includes(v);
 }
 
+// 종료일이 이미 지났는지 (종료일 당일까지는 회차가 생긴다)
+export function isPastEnd(series: Pick<RecurrenceSeries, 'endDate'>, today: string): boolean {
+  return !!series.endDate && series.endDate < today;
+}
+
 // 시리즈로부터 특정 마감일의 회차(Todo) 하나를 만든다.
 export function makeTodoFromSeries(series: RecurrenceSeries, dueDate: string): Todo {
   return {
@@ -82,7 +87,7 @@ export function materializeDueOccurrences(
       changed = true;
     }
 
-    if (series.endDate && today > series.endDate) {
+    if (isPastEnd(series, today)) {
       updated = { ...updated, status: 'ended' };
       changed = true;
     }

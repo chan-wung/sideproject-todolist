@@ -96,6 +96,7 @@ describe('CalendarPage — 월·주·일 보기', () => {
     const events = container.querySelectorAll<HTMLElement>('.calendar__event');
     expect(events).toHaveLength(1);
     expect(events[0].textContent).toBe('연차 14:00~15:00 (병원 진료)');
+    expect(events[0].getAttribute('title')).toBe('연차 14:00~15:00 (병원 진료)'); // 도움말에 시각이 두 번 나오지 않는다
     // 14:00 = 하루의 58.33…% 지점
     expect(parseFloat(events[0].style.top)).toBeCloseTo((14 * 60 / 1440) * 100, 3);
   });

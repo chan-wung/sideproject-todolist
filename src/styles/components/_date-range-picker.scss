@@ -17,7 +17,8 @@
 
   &__cell {
     &--day {
-      &:hover:not(&--range-start):not(&--range-end) {
+      // 여기서 &는 '…__cell--day'라 &--range-start라고 쓰면 없는 클래스가 된다. 이름을 그대로 적는다
+      &:hover:not(.date-range-picker__cell--range-start):not(.date-range-picker__cell--range-end) {
         background: var(--color-main-20);
       }
     }

@@ -92,6 +92,47 @@ describe('useRecurrenceSeries', () => {
     expect(s.lastMaterializedDate).toBe('2026-08-01');
   });
 
+  it('종료일이 지난 시리즈를 재개하면 종료일을 지워, 창으로 돌아와도 말없이 다시 종료되지 않는다', () => {
+    const { result } = setup();
+    act(() => { result.current.addRecurrenceSeries({ ...base, anchorDate: '2026-07-10', endDate: '2026-07-20' }); });
+    const id = result.current.recurrenceSeries[0].id;
+    vi.setSystemTime(new Date('2026-08-01T09:00:00'));
+    act(() => { window.dispatchEvent(new Event('focus')); });
+    expect(result.current.recurrenceSeries[0].status).toBe('ended');
+
+    act(() => { result.current.resumeRecurrenceSeries(id); });
+    vi.setSystemTime(new Date('2026-08-07T09:00:00')); // 다음 회차 날
+    act(() => { window.dispatchEvent(new Event('focus')); });
+    expect(result.current.recurrenceSeries[0].status).toBe('active');
+    expect(result.current.recurrenceSeries[0].endDate).toBeUndefined();
+    expect(result.current.todos.map(t => t.dueDate)).toContain('2026-08-07');
+  });
+
+  it('종료일이 남아 있거나 오늘이면 재개해도 종료일을 그대로 둔다', () => {
+    const { result } = setup();
+    act(() => { result.current.addRecurrenceSeries({ ...base, anchorDate: '2026-07-10', endDate: '2026-08-01' }); });
+    const id = result.current.recurrenceSeries[0].id;
+    act(() => { result.current.endRecurrenceSeries(id); });
+
+    vi.setSystemTime(new Date('2026-08-01T09:00:00'));
+    act(() => { result.current.resumeRecurrenceSeries(id); });
+    act(() => { window.dispatchEvent(new Event('focus')); });
+    expect(result.current.recurrenceSeries[0]).toMatchObject({ status: 'active', endDate: '2026-08-01' });
+  });
+
+  it('종료일이 지난 시리즈는 주기를 바꿔도 종료 상태로 남고, 종료일까지 바꾸면 다시 시작한다', () => {
+    const { result } = setup();
+    act(() => { result.current.addRecurrenceSeries({ ...base, anchorDate: '2026-07-10', endDate: '2026-07-20' }); });
+    const id = result.current.recurrenceSeries[0].id;
+    vi.setSystemTime(new Date('2026-08-01T09:00:00'));
+    act(() => { window.dispatchEvent(new Event('focus')); });
+
+    act(() => { result.current.updateRecurrenceSeries(id, { frequency: 'monthly' }); });
+    expect(result.current.recurrenceSeries[0].status).toBe('ended');
+    act(() => { result.current.updateRecurrenceSeries(id, { frequency: 'weekly', endDate: '2026-12-31' }); });
+    expect(result.current.recurrenceSeries[0].status).toBe('active');
+  });
+
   it('창이 다시 활성화되면 새로 도래한 회차를 만든다', () => {
     const { result } = setup();
     act(() => { result.current.addRecurrenceSeries({ ...base, anchorDate: '2026-07-10' }); });

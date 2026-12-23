@@ -168,6 +168,7 @@
       gap: rem(2);
       border-bottom: 0;
       @include font(11, "Medium");
+      position: relative; // 알림 점(__report-dot)이 탭 바 전체가 아니라 자기 탭을 기준으로 놓이게 한다
 
       &[aria-current="page"] {
         border-bottom-color: transparent;

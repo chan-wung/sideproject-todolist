@@ -4,6 +4,7 @@ import { useModalDialog } from '../hooks/useModalDialog';
 import { PRIORITY_LABEL, PRIORITY_OPTIONS, FREQUENCY_LABEL, FREQUENCY_OPTIONS, KIND_LABEL, KIND_OPTIONS } from '../constants/labels';
 import type { Todo, RecurrenceSeries, RecurrenceFrequency, TodoKind } from '../types/todo';
 import { normalizeKind, kindAllowsRecurrence } from '../utils/kind';
+import { isPastEnd } from '../utils/recurrence';
 import { formatDate, todayStr, upcomingOccurrences } from '../utils/date';
 import Badge, { KindBadge, PriorityBadge } from './Badge';
 import ConfirmModal from './ConfirmModal';
@@ -140,7 +141,7 @@ export default function RecurrenceSeriesModal({ isOpen, onClose, seriesList, tod
   const [addForm, setAddForm] = useState<SeriesInput>(EMPTY_ADD);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<SeriesInput>(EMPTY_ADD);
-  const [confirm, setConfirm] = useState<{ type: 'end' | 'delete'; id: string } | null>(null);
+  const [confirm, setConfirm] = useState<{ type: 'end' | 'delete' | 'resume'; series: RecurrenceSeries } | null>(null);
 
   const { ref: addRef, errors: addErrors, show: showAddErrors, clear: clearAddErrors } = useFieldErrors<'text' | 'anchorDate'>();
   const { ref: editRef, errors: editErrors, show: showEditErrors, clear: clearEditErrors } = useFieldErrors<'text' | 'anchorDate', HTMLDivElement>();
@@ -306,11 +307,11 @@ export default function RecurrenceSeriesModal({ isOpen, onClose, seriesList, tod
                         <div className="recurrence-modal__item-actions">
                           <button type="button" className="recurrence-modal__btn" onClick={() => startEdit(s)}>편집</button>
                           {s.status === 'active' ? (
-                            <button type="button" className="recurrence-modal__btn" onClick={() => setConfirm({ type: 'end', id: s.id })}>종료</button>
+                            <button type="button" className="recurrence-modal__btn" onClick={() => setConfirm({ type: 'end', series: s })}>종료</button>
                           ) : (
-                            <button type="button" className="recurrence-modal__btn" onClick={() => onResume(s.id)}>재개</button>
+                            <button type="button" className="recurrence-modal__btn" onClick={() => isPastEnd(s, today) ? setConfirm({ type: 'resume', series: s }) : onResume(s.id)}>재개</button>
                           )}
-                          <button type="button" className="recurrence-modal__btn recurrence-modal__btn--danger" onClick={() => setConfirm({ type: 'delete', id: s.id })}>삭제</button>
+                          <button type="button" className="recurrence-modal__btn recurrence-modal__btn--danger" onClick={() => setConfirm({ type: 'delete', series: s })}>삭제</button>
                         </div>
                       </>
                     )}
@@ -325,14 +326,25 @@ export default function RecurrenceSeriesModal({ isOpen, onClose, seriesList, tod
       {confirm?.type === 'end' && (
         <ConfirmModal
           message="이 반복 일정을 종료할까요? 이후 회차는 생성되지 않지만, 이미 만들어진 미완료 회차는 목록에 그대로 남습니다."
-          onConfirm={() => { onEnd(confirm.id); setConfirm(null); }}
+          confirmLabel="종료"
+          confirmTone="main"
+          onConfirm={() => { onEnd(confirm.series.id); setConfirm(null); }}
+          onCancel={() => setConfirm(null)}
+        />
+      )}
+      {confirm?.type === 'resume' && (
+        <ConfirmModal
+          message={`종료일(${formatDate(confirm.series.endDate ?? '')})이 이미 지났습니다. 종료일을 지우고 다시 반복할까요? 정해 둔 날까지만 반복하려면 취소한 뒤, 편집에서 종료일을 바꾸고 재개하세요.`}
+          confirmLabel="종료일 지우고 재개"
+          confirmTone="main"
+          onConfirm={() => { onResume(confirm.series.id); setConfirm(null); }}
           onCancel={() => setConfirm(null)}
         />
       )}
       {confirm?.type === 'delete' && (
         <ConfirmModal
           message="이 반복 일정 규칙을 삭제할까요? 이미 생성된 회차 할 일은 유지되고 반복 연결만 끊깁니다."
-          onConfirm={() => { onDelete(confirm.id); setConfirm(null); }}
+          onConfirm={() => { onDelete(confirm.series.id); setConfirm(null); }}
           onCancel={() => setConfirm(null)}
         />
       )}

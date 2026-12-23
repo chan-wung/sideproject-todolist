@@ -225,7 +225,52 @@ test.describe('캘린더', () => {
   })
 })
 
+test.describe('날짜 선택기', () => {
+  test('고른 날짜에 커서를 올려도 파란 배경이 그대로라 숫자가 보인다', async ({ page }) => {
+    await page.goto('/todos')
+
+    // 기간 선택기(일반 업무)와 하루 선택기(연차)를 차례로 본다. 고른 칸은 커서가 있든 없든 같은 배경이어야 한다
+    const pickers = [
+      { kind: 'task', input: '.date-range-picker__input', day: '.date-range-picker__cell--day', picked: '.date-range-picker__cell--range-start' },
+      { kind: 'leave', input: '.date-picker__input', day: '.date-picker__cell--day', picked: '.date-picker__cell--selected' },
+    ]
+    for (const { kind, input, day, picked } of pickers) {
+      await page.getByLabel('종류', { exact: true }).selectOption(kind)
+      await page.locator(input).first().click()
+      await page.locator(day).nth(9).click()
+      if (kind === 'leave') await page.locator(input).first().click() // 하루 선택기는 고르면 닫힌다
+
+      // 색이 바뀌는 전환이 끝난 뒤의 배경. 바로 읽으면 바뀌기 전 색이 나와 버그를 놓친다
+      const background = () => page.locator(picked).evaluate(async el => {
+        await Promise.all(el.getAnimations().map(animation => animation.finished))
+        return getComputedStyle(el).backgroundColor
+      })
+      await page.locator(day).nth(20).hover()
+      const rest = await background()
+      await page.locator(picked).hover()
+      expect(await background(), kind).toBe(rest)
+      await page.keyboard.press('Escape')
+    }
+  })
+})
+
 test.describe('좁은 화면과 동작 줄이기', () => {
+  test('지난주 보고 알림 점이 아래 탭 바의 주간보고 탭 안에 뜬다', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 })
+    // 지난주에 끝낸 일이 있고 아직 복사하지 않은 상태
+    await page.addInitScript(() => {
+      const completedAt = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
+      localStorage.setItem('todolist-completion-log', JSON.stringify([{ id: 'e2e-log', text: 'E2E 지난주 업무', category: '기본', priority: 'medium', completedAt }]))
+    })
+    await page.goto('/todos')
+
+    const tab = page.locator('.app-nav__link', { hasText: '주간보고' })
+    const dot = (await tab.getByLabel('지난주 보고 미완료').boundingBox())!
+    const box = (await tab.boundingBox())!
+    expect(dot.x).toBeGreaterThanOrEqual(box.x)
+    expect(dot.x + dot.width).toBeLessThanOrEqual(box.x + box.width)
+  })
+
   test('좁은 화면의 할 일 화면에서 프로필 메뉴 항목이 입력창에 가리지 않고 눌린다', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 800 })
     await page.goto('/todos')

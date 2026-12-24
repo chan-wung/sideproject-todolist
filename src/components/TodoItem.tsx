@@ -1,10 +1,9 @@
 import { memo, useState } from 'react';
 import { FREQUENCY_LABEL, LEAVE_TYPE_LABEL } from '../constants/labels';
-import type { Todo, TodoUpdates, RecurrenceFrequency } from '../types/todo';
+import type { Todo, RecurrenceFrequency } from '../types/todo';
 import type { Memo } from '../types/memo';
 import Badge, { KindBadge, PriorityBadge } from './Badge';
 import ConfirmModal from './ConfirmModal';
-import TodoItemEditForm from './TodoItemEditForm';
 import TodoItemMenu from './TodoItemMenu';
 import TodoItemSubtasks from './TodoItemSubtasks';
 import { ChevronIcon, DeleteIcon, DragHandleIcon, EditIcon, PaperclipIcon, PinIcon, RepeatIcon } from './icons';
@@ -31,22 +30,19 @@ interface Props {
   onShare: (todo: Todo) => void;
   onKakaoShare: (todo: Todo) => void;
   onDuplicate: (id: string) => void;
-  onUpdate: (id: string, updates: TodoUpdates) => void;
+  /** 수정창을 연다 (창은 App이 띄운다) */
+  onEdit: (id: string) => void;
   onAddSubtask: (id: string, text: string) => void;
   onToggleSubtask: (todoId: string, subId: string) => void;
   onDeleteSubtask: (todoId: string, subId: string) => void;
   onUpdateSubtask: (todoId: string, subId: string, text: string) => void;
   onReorderSubtasks: (todoId: string, fromIndex: number, toIndex: number) => void;
-  categories: string[];
   memos: Memo[];
   onOpenMemo: (memoId: string) => void;
 }
 
-function TodoItem({ todo, manualSort, onMoveUp, onMoveDown, selectionMode, isSelected, onToggleSelect, onToggle, onDelete, onPin, onCopy, onShare, onKakaoShare, onDuplicate, onUpdate, onAddSubtask, onToggleSubtask, onDeleteSubtask, onUpdateSubtask, onReorderSubtasks, onToggleSubtasksCollapsed, categories, memos, onOpenMemo }: Props) {
-  const [isEditing, setIsEditing] = useState(false);
+function TodoItem({ todo, manualSort, onMoveUp, onMoveDown, selectionMode, isSelected, onToggleSelect, onToggle, onDelete, onPin, onCopy, onShare, onKakaoShare, onDuplicate, onEdit, onAddSubtask, onToggleSubtask, onDeleteSubtask, onUpdateSubtask, onReorderSubtasks, onToggleSubtasksCollapsed, memos, onOpenMemo }: Props) {
   const [showConfirm, setShowConfirm] = useState(false);
-  // 하위 항목 입력 초안은 카드가 들고 있어서, 편집 모드로 바뀌며 하위 항목 목록이 사라졌다 돌아와도 남는다
-  const [subText, setSubText] = useState('');
 
   const kind = normalizeKind(todo.kind);
   const isLeave = kind === 'leave';
@@ -56,18 +52,6 @@ function TodoItem({ todo, manualSort, onMoveUp, onMoveDown, selectionMode, isSel
   const linkedMemos = (todo.memoIds ?? [])
     .map(id => memos.find(m => m.id === id))
     .filter((m): m is Memo => m !== undefined);
-
-  if (isEditing) {
-    return (
-      <TodoItemEditForm
-        todo={todo}
-        categories={categories}
-        memos={memos}
-        onSave={updates => { onUpdate(todo.id, updates); setIsEditing(false); }}
-        onCancel={() => setIsEditing(false)}
-      />
-    );
-  }
 
   return (
     <div
@@ -123,7 +107,7 @@ function TodoItem({ todo, manualSort, onMoveUp, onMoveDown, selectionMode, isSel
             <button
               className="todo-item__btn todo-item__btn--edit"
               type="button"
-              onClick={() => setIsEditing(true)}
+              onClick={() => onEdit(todo.id)}
               aria-label="수정"
             >
               <EditIcon />
@@ -175,7 +159,7 @@ function TodoItem({ todo, manualSort, onMoveUp, onMoveDown, selectionMode, isSel
             <button
               type="button"
               className={`todo-item__memo-link todo-item__memo-link--empty${linkedMemos.length > 0 ? ' todo-item__memo-link--add' : ''}`}
-              onClick={() => setIsEditing(true)}
+              onClick={() => onEdit(todo.id)}
               aria-label={linkedMemos.length > 0 ? '메모 추가 연결' : '메모 연결'}
             >
               {linkedMemos.length > 0 ? '+ 메모' : <><PaperclipIcon className="ico-text" />메모 연결</>}
@@ -212,8 +196,6 @@ function TodoItem({ todo, manualSort, onMoveUp, onMoveDown, selectionMode, isSel
 
         <TodoItemSubtasks
           todo={todo}
-          subText={subText}
-          onSubTextChange={setSubText}
           onAddSubtask={onAddSubtask}
           onToggleSubtask={onToggleSubtask}
           onDeleteSubtask={onDeleteSubtask}

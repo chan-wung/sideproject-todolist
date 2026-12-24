@@ -27,7 +27,7 @@ export interface Todo {
   kind?: TodoKind; // 없으면 'task'로 본다 (옛 데이터 호환)
 }
 
-// 카드 편집 폼이 한 번에 수정할 수 있는 필드
+// 할 일 수정창이 한 번에 바꿀 수 있는 필드
 export type TodoUpdates = Partial<Pick<Todo, 'text' | 'priority' | 'startDate' | 'dueDate' | 'category' | 'recurrence' | 'memoIds' | 'kind'>>;
 
 // 반복 일정 그 자체를 나타내는 1급 데이터.

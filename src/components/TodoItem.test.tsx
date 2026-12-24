@@ -1,7 +1,7 @@
-// TodoItem 리팩터링(컴포넌트 분리) 전에 현재 렌더 결과와 동작을 고정하는 특성화 테스트.
-// 분리 후에도 이 파일을 수정하지 않고 모두 통과해야 한다.
+// 할 일 카드의 렌더 결과와 동작을 고정하는 특성화 테스트. 리팩터링으로 깨지면 코드를 고친다.
+// 수정창의 동작은 TodoEditModal.test.tsx에서 본다.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, fireEvent, cleanup, within } from '@testing-library/react';
+import { render, fireEvent, cleanup } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import TodoItem from './TodoItem';
 import type { Todo } from '../types/todo';
@@ -44,7 +44,7 @@ function setup(todoOverrides: Partial<Todo> = {}, propOverrides: Partial<Props> 
     onShare: vi.fn(),
     onKakaoShare: vi.fn(),
     onDuplicate: vi.fn(),
-    onUpdate: vi.fn(),
+    onEdit: vi.fn(),
     onAddSubtask: vi.fn(),
     onToggleSubtask: vi.fn(),
     onDeleteSubtask: vi.fn(),
@@ -53,21 +53,16 @@ function setup(todoOverrides: Partial<Todo> = {}, propOverrides: Partial<Props> 
     onOpenMemo: vi.fn(),
   };
   const todo = makeTodo(todoOverrides);
-  const props: Props = { todo, categories: ['업무', '개인'], memos: MEMOS, ...handlers, ...propOverrides };
+  const props: Props = { todo, memos: MEMOS, ...handlers, ...propOverrides };
   const utils = render(<TodoItem {...props} />);
   return { ...utils, todo, handlers };
-}
-
-// 편집 모드로 들어간다.
-function enterEdit(utils: ReturnType<typeof setup>) {
-  fireEvent.click(utils.getByLabelText('수정'));
 }
 
 const q = <T extends Element = HTMLElement>(root: ParentNode, selector: string) => root.querySelector(selector) as T;
 
 describe('TodoItem', () => {
   beforeEach(() => {
-    // jsdom은 showModal/close 미구현 — open 속성만 토글하는 모킹 (ConfirmModal, CategoryPickerModal용)
+    // jsdom은 showModal/close 미구현 — open 속성만 토글하는 모킹 (ConfirmModal용)
     Object.assign(HTMLDialogElement.prototype, {
       showModal(this: HTMLDialogElement) { this.setAttribute('open', ''); },
       close(this: HTMLDialogElement) { this.removeAttribute('open'); },
@@ -118,20 +113,9 @@ describe('TodoItem', () => {
       expect(utils.container).toMatchSnapshot();
     });
 
-    it('편집 모드', () => {
-      const utils = setup({ memoIds: ['m1'], recurrence: 'monthly' });
-      enterEdit(utils);
-      expect(utils.container).toMatchSnapshot();
-    });
-
-    it('편집 모드 — 반복 시리즈 회차', () => {
-      const utils = setup({ seriesId: 'series-1' });
-      enterEdit(utils);
-      expect(utils.container).toMatchSnapshot();
-    });
   });
 
-  describe('보기 모드 동작', () => {
+  describe('카드 동작', () => {
     it('완료 체크박스는 onToggle(id)를 호출한다', () => {
       const { container, handlers } = setup();
       fireEvent.click(q(container, '.todo-item__check input'));
@@ -165,10 +149,14 @@ describe('TodoItem', () => {
       expect(container.querySelectorAll('.todo-item__memo-link:not(.todo-item__memo-link--empty)').length).toBe(0);
     });
 
-    it('"메모 연결" 버튼을 누르면 편집 모드로 들어간다', () => {
-      const { getByLabelText, container } = setup();
-      fireEvent.click(getByLabelText('메모 연결'));
-      expect(q(container, '.todo-item__edit-field--textarea')).toBeTruthy();
+    it.each([
+      ['수정', []],
+      ['메모 연결', []],
+      ['메모 추가 연결', ['m1']],
+    ])('"%s" 버튼은 onEdit(id)를 호출한다', (label, memoIds) => {
+      const { getByLabelText, handlers } = setup({ memoIds });
+      fireEvent.click(getByLabelText(label));
+      expect(handlers.onEdit).toHaveBeenCalledWith('t1');
     });
 
     it('선택 모드에서 체크박스는 onToggleSelect(id)를 호출한다', () => {
@@ -259,147 +247,6 @@ describe('TodoItem', () => {
       const { getByLabelText } = setup({ text: '가'.repeat(25) });
       fireEvent.click(getByLabelText('삭제'));
       expect(q(document.body, '.confirm-modal__msg').textContent).toBe(`"${'가'.repeat(20)}…" 을(를) 삭제할까요?`);
-    });
-  });
-
-  describe('편집 모드', () => {
-    it('수정 → 입력 → 저장하면 정리된 값으로 onUpdate를 호출하고 보기 모드로 돌아간다', () => {
-      const utils = setup({ memoIds: undefined });
-      const { container, getByLabelText, handlers } = utils;
-      enterEdit(utils);
-
-      fireEvent.change(q(container, '.todo-item__edit-field--textarea'), { target: { value: '  수정된 제목  ' } });
-      fireEvent.change(getByLabelText('우선순위'), { target: { value: 'high' } });
-      fireEvent.change(q(container, '#todo-edit-category-t1'), { target: { value: '개인' } });
-      fireEvent.change(q(container, '#todo-edit-recurrence-t1'), { target: { value: 'weekly' } });
-      fireEvent.click(q(container, '.todo-item__edit-actions .btn--main'));
-
-      expect(handlers.onUpdate).toHaveBeenCalledTimes(1);
-      expect(handlers.onUpdate).toHaveBeenCalledWith('t1', {
-        text: '수정된 제목',
-        priority: 'high',
-        dueDate: '2099-01-01',
-        category: '개인',
-        recurrence: 'weekly',
-        memoIds: undefined,
-        kind: 'task',
-      });
-      expect(q(container, '.todo-item__edit-field--textarea')).toBeNull();
-    });
-
-    it('프로젝트를 비우면 "기본"으로 저장한다', () => {
-      const utils = setup();
-      enterEdit(utils);
-      fireEvent.change(q(utils.container, '#todo-edit-category-t1'), { target: { value: '   ' } });
-      fireEvent.click(q(utils.container, '.todo-item__edit-actions .btn--main'));
-      expect(utils.handlers.onUpdate).toHaveBeenCalledWith('t1', expect.objectContaining({ category: '기본' }));
-    });
-
-    it('제목이 비어 있으면 저장하지 않고 편집 상태를 유지한다', () => {
-      const utils = setup();
-      enterEdit(utils);
-      fireEvent.change(q(utils.container, '.todo-item__edit-field--textarea'), { target: { value: '   ' } });
-      fireEvent.click(q(utils.container, '.todo-item__edit-actions .btn--main'));
-      expect(utils.handlers.onUpdate).not.toHaveBeenCalled();
-      expect(q(utils.container, '.todo-item__edit-field--textarea')).toBeTruthy();
-    });
-
-    it('취소하면 변경 없이 보기 모드로 돌아간다', () => {
-      const utils = setup();
-      enterEdit(utils);
-      fireEvent.change(q(utils.container, '.todo-item__edit-field--textarea'), { target: { value: '바뀐 제목' } });
-      fireEvent.click(q(utils.container, '.todo-item__edit-actions .btn--outline-gray'));
-      expect(utils.handlers.onUpdate).not.toHaveBeenCalled();
-      expect(utils.getByText('보고서 작성')).toBeTruthy();
-    });
-
-    it('다시 편집을 시작하면 최신 todo 값으로 입력이 초기화된다', () => {
-      const utils = setup();
-      enterEdit(utils);
-      fireEvent.change(q(utils.container, '.todo-item__edit-field--textarea'), { target: { value: '버려질 입력' } });
-      fireEvent.click(q(utils.container, '.todo-item__edit-actions .btn--outline-gray'));
-      enterEdit(utils);
-      expect(q<HTMLTextAreaElement>(utils.container, '.todo-item__edit-field--textarea').value).toBe('보고서 작성');
-    });
-
-    it('Enter는 저장하고, Shift+Enter는 저장하지 않으며, Esc는 취소한다', () => {
-      const utils = setup();
-      enterEdit(utils);
-      const area = q(utils.container, '.todo-item__edit-field--textarea');
-
-      fireEvent.keyDown(area, { key: 'Enter', shiftKey: true });
-      expect(utils.handlers.onUpdate).not.toHaveBeenCalled();
-
-      fireEvent.keyDown(area, { key: 'Enter' });
-      expect(utils.handlers.onUpdate).toHaveBeenCalledTimes(1);
-
-      enterEdit(utils);
-      fireEvent.keyDown(q(utils.container, '.todo-item__edit-field--textarea'), { key: 'Escape' });
-      expect(q(utils.container, '.todo-item__edit-field--textarea')).toBeNull();
-      expect(utils.handlers.onUpdate).toHaveBeenCalledTimes(1);
-    });
-
-    it('연결 메모 체크박스를 켜고 끌 수 있다', () => {
-      const utils = setup();
-      enterEdit(utils);
-      const boxes = utils.container.querySelectorAll<HTMLInputElement>('.todo-item__memo-checklist input');
-      expect(boxes.length).toBe(2);
-
-      fireEvent.click(boxes[0]);
-      fireEvent.click(q(utils.container, '.todo-item__edit-actions .btn--main'));
-      expect(utils.handlers.onUpdate).toHaveBeenLastCalledWith('t1', expect.objectContaining({ memoIds: ['m1'] }));
-    });
-
-    it('연결된 메모를 모두 해제하면 memoIds는 undefined로 저장한다', () => {
-      const utils = setup({ memoIds: ['m1'] });
-      enterEdit(utils);
-      fireEvent.click(utils.container.querySelectorAll('.todo-item__memo-checklist input')[0]);
-      fireEvent.click(q(utils.container, '.todo-item__edit-actions .btn--main'));
-      expect(utils.handlers.onUpdate).toHaveBeenLastCalledWith('t1', expect.objectContaining({ memoIds: undefined }));
-    });
-
-    it('메모가 없으면 안내 문구를 보여 준다', () => {
-      const utils = setup({}, { memos: [] });
-      enterEdit(utils);
-      expect(utils.getByText('메모 없음')).toBeTruthy();
-    });
-
-    it('반복 시리즈 회차는 반복 주기 select 대신 안내 문구를 보여 준다', () => {
-      const utils = setup({ seriesId: 'series-1' });
-      enterEdit(utils);
-      expect(q(utils.container, '#todo-edit-recurrence-t1')).toBeNull();
-      expect(utils.getByText(/반복 일정에 속한 회차입니다/)).toBeTruthy();
-    });
-
-    it('프로젝트 추천 버튼을 누르면 입력값이 바뀐다', () => {
-      const utils = setup();
-      enterEdit(utils);
-      const suggest = q(utils.container, '.todo-item__category-suggest-btn:not(.todo-item__category-suggest-btn--active)');
-      expect(suggest.getAttribute('aria-pressed')).toBe('false');
-      fireEvent.click(suggest);
-      expect(suggest.getAttribute('aria-pressed')).toBe('true');
-      expect(q<HTMLInputElement>(utils.container, '#todo-edit-category-t1').value).toBe('개인');
-    });
-
-    it('프로젝트 선택 창에서 고르고 적용하면 입력값이 바뀐다', () => {
-      const utils = setup();
-      enterEdit(utils);
-      fireEvent.click(utils.getByText('프로젝트 선택'));
-
-      const dialog = q(document.body, 'dialog.category-picker-modal');
-      expect(dialog.hasAttribute('open')).toBe(true);
-      fireEvent.click(within(dialog).getByLabelText('개인'));
-      fireEvent.click(within(dialog).getByText('적용'));
-
-      expect(q(document.body, 'dialog.category-picker-modal')).toBeNull();
-      expect(q<HTMLInputElement>(utils.container, '#todo-edit-category-t1').value).toBe('개인');
-    });
-
-    it('프로젝트가 하나도 없으면 추천 영역과 선택 버튼을 보여 주지 않는다', () => {
-      const utils = setup({}, { categories: [] });
-      enterEdit(utils);
-      expect(q(utils.container, '.todo-item__category-suggest')).toBeNull();
-      expect(q(utils.container, '.todo-item__category-picker-btn')).toBeNull();
     });
   });
 

@@ -30,11 +30,17 @@ describe('목록 렌더링 범위 (성능 회귀 방지)', () => {
     window.history.replaceState(null, '', '/todos');
     window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
     renders.byId.clear();
+    Object.assign(HTMLDialogElement.prototype, {
+      showModal(this: HTMLDialogElement) { this.setAttribute('open', ''); },
+      close(this: HTMLDialogElement) { this.removeAttribute('open'); },
+    });
   });
   afterEach(() => {
     cleanup();
     localStorage.clear();
     resetStorageTracking();
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'close');
   });
 
   // 같은 글이 빠른 이동 칩에도 있어 카드 본문(.todo-item__txt)으로 찾는다
@@ -54,6 +60,19 @@ describe('목록 렌더링 범위 (성능 회귀 방지)', () => {
     const field = screen.getByPlaceholderText(/크게 할 일을 입력하세요/);
     for (const value of ['가', '가나', '가나다', '가나다라']) fireEvent.change(field, { target: { value } });
     expect(total()).toBe(0);
+  });
+
+  it('수정창을 열고 글을 쓰는 동안에는 카드가 다시 그려지지 않고, 저장하면 고친 카드만 그려진다', () => {
+    render(<App />);
+    renders.byId.clear();
+    fireEvent.click(within(cardOf('가짜 업무 7')).getByLabelText('수정'));
+    const field = screen.getByLabelText('내용');
+    for (const value of ['가', '가나', '가나다']) fireEvent.change(field, { target: { value } });
+    expect(total()).toBe(0);
+
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(cardOf('가나다')).toBeTruthy();
+    expect([...renders.byId.keys()]).toEqual(['t7']);
   });
 
   it('카드 하나를 완료로 바꿔도 다른 카드는 다시 그려지지 않는다 (그 카드는 진행 중 목록에서 빠진다)', () => {

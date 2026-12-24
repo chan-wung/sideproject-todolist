@@ -34,6 +34,7 @@ import type { ProfileMenuShared } from './components/ProfileMenu';
 import SettingsModal from './components/SettingsModal';
 import CompletionLogModal from './components/CompletionLogModal';
 import RecurrenceSeriesModal from './components/RecurrenceSeriesModal';
+import TodoEditModal from './components/TodoEditModal';
 import type { Todo, CompletionLogEntry } from './types/todo';
 import { normalizeKind } from './utils/kind';
 import { hasUnreportedWeek, shiftWeek } from './utils/weeklyReport';
@@ -298,6 +299,10 @@ export default function App() {
     onSettingsOpen: () => setIsSettingsOpen(true),
   };
 
+  // 수정창은 카드가 아니라 여기서 띄운다. 카드 안에 두면 직접 정렬에서 창을 끌 때 카드가 끌려 간다
+  const [editingTodoId, setEditingTodoId] = useState<string | null>(null);
+  const editingTodo = allTodos.find(t => t.id === editingTodoId);
+
   // 할 일 카드의 메모 링크: 메모장 화면으로 이동해 그 메모를 고른다
   function handleOpenMemo(memoId: string) {
     setActiveId(memoId);
@@ -318,7 +323,7 @@ export default function App() {
     onOpenMemo: handleOpenMemo,
     onToggle: toggleTodo,
     onDelete: deleteTodo,
-    onUpdate: updateTodo,
+    onEdit: setEditingTodoId,
     onPin: pinTodo,
     onCopy: handleCopyTodo,
     onShare: handleShareTodo,
@@ -421,7 +426,6 @@ export default function App() {
             todos: filteredTodos,
             filterStatus,
             sortKey,
-            categories: categoryOptions,
             memos,
             ...listHandlers,
             selectionMode,
@@ -461,6 +465,17 @@ export default function App() {
           extraAction={{ label: '현재 데이터 내보내기', onClick: exportBackup }}
           onConfirm={confirmImport}
           onCancel={cancelImport}
+        />
+      )}
+
+      {editingTodo && (
+        <TodoEditModal
+          key={editingTodo.id}
+          todo={editingTodo}
+          categories={categoryOptions}
+          memos={memos}
+          onSave={updates => { updateTodo(editingTodo.id, updates); setEditingTodoId(null); }}
+          onClose={() => setEditingTodoId(null)}
         />
       )}
 

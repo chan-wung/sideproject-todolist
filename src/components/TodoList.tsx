@@ -1,6 +1,6 @@
 import { memo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { Todo, FilterStatus, SortKey, TodoUpdates } from '../types/todo';
+import type { Todo, FilterStatus, SortKey } from '../types/todo';
 import type { Memo } from '../types/memo';
 import TodoItem from './TodoItem';
 import EmptyState from './EmptyState';
@@ -11,7 +11,6 @@ interface Props {
   todos: Todo[];
   filterStatus: FilterStatus;
   sortKey: SortKey;
-  categories: string[];
   memos: Memo[];
   onOpenMemo: (memoId: string) => void;
   onToggle: (id: string) => void;
@@ -21,7 +20,7 @@ interface Props {
   onShare: (todo: Todo) => void;
   onKakaoShare: (todo: Todo) => void;
   onDuplicate: (id: string) => void;
-  onUpdate: (id: string, updates: TodoUpdates) => void;
+  onEdit: (id: string) => void;
   onAddSubtask: (todoId: string, text: string) => void;
   onToggleSubtask: (todoId: string, subId: string) => void;
   onDeleteSubtask: (todoId: string, subId: string) => void;
@@ -45,7 +44,7 @@ const EMPTY_MESSAGES: Record<FilterStatus, { icon: ReactNode; text: string }> = 
   completed: { icon: <NoteIcon size="1em" />, text: '완료된 항목이 없어요.' },
 };
 
-function TodoList({ todos, filterStatus, sortKey, categories, memos, onOpenMemo, onToggle, onDelete, onPin, onCopy, onShare, onKakaoShare, onDuplicate, onUpdate, onAddSubtask, onToggleSubtask, onDeleteSubtask, onUpdateSubtask, onReorderSubtasks, onReorderTodos, onToggleSubtasksCollapsed, selectionMode, selectedIds, onToggleSelect, filtered = false, hasTodos = true, onResetFilters }: Props) {
+function TodoList({ todos, filterStatus, sortKey, memos, onOpenMemo, onToggle, onDelete, onPin, onCopy, onShare, onKakaoShare, onDuplicate, onEdit, onAddSubtask, onToggleSubtask, onDeleteSubtask, onUpdateSubtask, onReorderSubtasks, onReorderTodos, onToggleSubtasksCollapsed, selectionMode, selectedIds, onToggleSelect, filtered = false, hasTodos = true, onResetFilters }: Props) {
   const manualSort = sortKey === 'manual';
   const dragFromIdRef = useRef<string | null>(null);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
@@ -92,7 +91,6 @@ function TodoList({ todos, filterStatus, sortKey, categories, memos, onOpenMemo,
         >
           <TodoItem
             todo={todo}
-            categories={categories}
             memos={memos}
             onOpenMemo={onOpenMemo}
             manualSort={manualSort}
@@ -108,7 +106,7 @@ function TodoList({ todos, filterStatus, sortKey, categories, memos, onOpenMemo,
             onShare={onShare}
             onKakaoShare={onKakaoShare}
             onDuplicate={onDuplicate}
-            onUpdate={onUpdate}
+            onEdit={onEdit}
             onAddSubtask={onAddSubtask}
             onToggleSubtask={onToggleSubtask}
             onDeleteSubtask={onDeleteSubtask}

@@ -254,6 +254,80 @@ test.describe('날짜 선택기', () => {
   })
 })
 
+test.describe('할 일 수정창', () => {
+  const editor = (page: Page) => page.getByRole('dialog', { name: '할 일 수정' })
+  const content = (page: Page) => editor(page).getByLabel('내용', { exact: true })
+  const editButton = (page: Page) => page.locator('.todo-item').first().getByRole('button', { name: '수정', exact: true })
+
+  async function openEditor(page: Page, ...texts: string[]) {
+    await page.goto('/todos')
+    for (const text of texts) await addTodo(page, text)
+    await editButton(page).click()
+    await expect(editor(page)).toBeVisible()
+  }
+
+  // 화면이 낮으면 팝업이 창보다 아래로 길어진다. 그때도 마지막 주까지 바로 보여야 한다
+  for (const [width, height] of [[1280, 640], [320, 568]]) {
+    test(`날짜 팝업의 모든 날짜가 보이고 눌리며, 고친 기간이 저장된다 (${width}×${height})`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await openEditor(page, 'E2E 수정할 업무 1', 'E2E 수정할 업무 2', 'E2E 수정할 업무 3')
+      await editor(page).locator('.date-range-picker__input').click()
+
+      const days = editor(page).locator('.date-range-picker__dropdown [data-day]')
+      const covered = await days.evaluateAll(cells => cells.filter(cell => {
+        const box = cell.getBoundingClientRect()
+        return !cell.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))
+      }).map(cell => cell.textContent))
+      expect(covered, '가려지거나 화면 밖에 있는 날짜').toEqual([])
+
+      await days.filter({ hasText: /^17$/ }).click()
+      await days.filter({ hasText: /^28$/ }).click()
+      await editor(page).getByRole('button', { name: '수정', exact: true }).click()
+      await expect(editor(page)).toHaveCount(0)
+      const range = page.getByText(/기간: \S+\.17 ~ \S+\.28/)
+      await expect(range).toBeVisible()
+      await page.reload()
+      await expect(range).toBeVisible()
+    })
+  }
+
+  test('쓰던 내용이 있으면 Esc를 이어 눌러도 창이 사라지지 않고, 닫기를 골라야 닫힌다', async ({ page }) => {
+    await openEditor(page, 'E2E 원래 내용')
+    const question = page.getByRole('dialog', { name: '바꾼 내용을 저장하지 않고 닫을까요?' })
+    await content(page).fill('E2E 고치던 내용')
+
+    await page.keyboard.press('Escape')
+    await expect(question).toBeVisible()
+    await page.keyboard.press('Escape') // 물어보는 창만 닫힌다
+    await expect(question).toHaveCount(0)
+    await expect(content(page)).toBeFocused()
+
+    // 두 번째부터는 브라우저가 앱에 묻지 않고 창을 닫는다. 그래도 다시 열고 물어봐야 한다
+    await page.keyboard.press('Escape')
+    await expect(question).toBeVisible()
+    await expect(editor(page)).toBeVisible()
+    await expect(content(page)).toHaveValue('E2E 고치던 내용')
+
+    await question.getByRole('button', { name: '닫기' }).click()
+    await expect(editor(page)).toHaveCount(0)
+    await expect(todo(page, 'E2E 원래 내용')).toBeVisible()
+  })
+
+  test('글을 끌어 고르다 창 밖에서 놓으면 그대로 있고, 창 밖을 누르면 닫히며 포커스가 수정 버튼으로 돌아온다', async ({ page }) => {
+    await openEditor(page, 'E2E 끌어서 고르기')
+    const box = (await content(page).boundingBox())!
+    await page.mouse.move(box.x + 60, box.y + 20)
+    await page.mouse.down()
+    await page.mouse.move(30, 400, { steps: 5 })
+    await page.mouse.up()
+    await expect(editor(page)).toBeVisible()
+
+    await page.mouse.click(30, 400)
+    await expect(editor(page)).toHaveCount(0)
+    await expect(editButton(page)).toBeFocused()
+  })
+})
+
 test.describe('카드에서 여는 팝업', () => {
   // 커서를 target에 세워 둔 0.6초 동안 popup이 맨 위가 아니었던 프레임 수.
   // 한 번만 보면 팝업과 아래 카드가 번갈아 앞으로 나오는 깜빡임을 놓친다
@@ -285,24 +359,6 @@ test.describe('카드에서 여는 팝업', () => {
     expect(over.length, '아래 카드와 겹치는 날짜 칸이 있어야 의미가 있는 검사다').toBeGreaterThan(1)
     return [over[0], over[over.length - 1]]
   }
-
-  test('수정하는 카드의 날짜 선택 팝업이 아래 카드에 가리지 않고 눌린다', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 1400 }) // 팝업과 아래 카드가 스크롤 없이 다 보이는 높이
-    await page.goto('/todos')
-    for (let i = 1; i <= 3; i++) await addTodo(page, `E2E 겹침 업무 ${i}`)
-    await page.getByRole('button', { name: '수정', exact: true }).first().click()
-    await page.locator('.todo-item--editing .date-range-picker__input').click()
-
-    const popup = page.locator('.date-range-picker__dropdown')
-    for (const day of await daysOver(popup, page.locator('.todo-item').nth(1))) {
-      expect(await coveredFrames(page, day, popup)).toBe(0)
-      await page.mouse.down()
-      await page.mouse.up()
-      await expect(day).toHaveAttribute('aria-pressed', 'true')
-      await page.locator('.todo-item--editing .date-range-picker__clear').click() // 비우면 팝업이 닫힌다
-      await page.locator('.todo-item--editing .date-range-picker__input').click()
-    }
-  })
 
   // 진행 중 카드는 hover의 transform, 완료 카드는 흐리게 하는 opacity가 메뉴를 카드 안에 가둘 수 있다
   for (const status of ['진행 중', '완료']) {

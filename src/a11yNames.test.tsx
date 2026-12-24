@@ -53,9 +53,9 @@ describe('접근 가능한 이름', () => {
   it('할 일 카드의 하위 항목 입력은 이름이 있다', () => {
     const props: ComponentProps<typeof TodoItem> = {
       todo: { id: 't', text: '업무', completed: false, priority: 'medium', category: '기본', createdAt: '2026-07-01T09:00:00' },
-      categories: [], memos: [],
+      memos: [],
       onToggleSelect: vi.fn(), onToggleSubtasksCollapsed: vi.fn(), onToggle: vi.fn(), onDelete: vi.fn(), onPin: vi.fn(),
-      onCopy: vi.fn(), onShare: vi.fn(), onKakaoShare: vi.fn(), onDuplicate: vi.fn(), onUpdate: vi.fn(),
+      onCopy: vi.fn(), onShare: vi.fn(), onKakaoShare: vi.fn(), onDuplicate: vi.fn(), onEdit: vi.fn(),
       onAddSubtask: vi.fn(), onToggleSubtask: vi.fn(), onDeleteSubtask: vi.fn(), onUpdateSubtask: vi.fn(), onReorderSubtasks: vi.fn(), onOpenMemo: vi.fn(),
     };
     render(<TodoItem {...props} />);

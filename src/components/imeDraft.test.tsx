@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, fireEvent, cleanup } from '@testing-library/react';
 import type { ComponentProps } from 'react';
+import TodoEditModal from './TodoEditModal';
 import TodoInput from './TodoInput';
 import TodoItem from './TodoItem';
 import type { Todo } from '../types/todo';
@@ -13,18 +14,17 @@ const enter = { key: 'Enter' };
 const TODO: Todo = { id: 't1', text: '보고서', completed: false, priority: 'medium', category: '업무', createdAt: '2026-07-01T09:00:00' };
 
 function setupItem() {
-  const onUpdate = vi.fn();
   const onAddSubtask = vi.fn();
   const onUpdateSubtask = vi.fn();
   const props: ComponentProps<typeof TodoItem> = {
     todo: { ...TODO, subtasks: [{ id: 's1', text: '자료', completed: false }] },
-    categories: ['업무'], memos: [],
+    memos: [],
     onToggleSelect: vi.fn(), onToggleSubtasksCollapsed: vi.fn(), onToggle: vi.fn(), onDelete: vi.fn(), onPin: vi.fn(),
-    onCopy: vi.fn(), onShare: vi.fn(), onKakaoShare: vi.fn(), onDuplicate: vi.fn(), onUpdate,
+    onCopy: vi.fn(), onShare: vi.fn(), onKakaoShare: vi.fn(), onDuplicate: vi.fn(), onEdit: vi.fn(),
     onAddSubtask, onToggleSubtask: vi.fn(), onDeleteSubtask: vi.fn(), onUpdateSubtask, onReorderSubtasks: vi.fn(), onOpenMemo: vi.fn(),
   };
   const utils = render(<TodoItem {...props} />);
-  return { ...utils, onUpdate, onAddSubtask, onUpdateSubtask };
+  return { ...utils, onAddSubtask, onUpdateSubtask };
 }
 
 describe('한글 입력(IME) 조합 중 Enter', () => {
@@ -57,15 +57,15 @@ describe('한글 입력(IME) 조합 중 Enter', () => {
     expect(onAdd.mock.calls[0][0]).toBe('한글');
   });
 
-  it('카드 수정 폼: 조합 중 Enter는 저장하지 않는다', () => {
-    const { getByLabelText, container, onUpdate } = setupItem();
-    fireEvent.click(getByLabelText('수정'));
-    const field = container.querySelector('textarea.todo-item__edit-field') as HTMLTextAreaElement;
+  it.each(['내용', '프로젝트'])('할 일 수정창의 %s 칸: 조합 중 Enter는 저장하지 않는다', label => {
+    const onSave = vi.fn();
+    const { getByLabelText } = render(<TodoEditModal todo={TODO} categories={[]} memos={[]} onSave={onSave} onClose={vi.fn()} />);
+    const field = getByLabelText(label);
 
     fireEvent.keyDown(field, composingEnter);
-    expect(onUpdate).not.toHaveBeenCalled();
+    expect(onSave).not.toHaveBeenCalled();
     fireEvent.keyDown(field, enter);
-    expect(onUpdate).toHaveBeenCalledTimes(1);
+    expect(onSave).toHaveBeenCalledTimes(1);
   });
 
   it('하위 항목 추가·수정 입력: 조합 중 Enter는 확정하지 않는다', () => {
@@ -89,16 +89,6 @@ describe('한글 입력(IME) 조합 중 Enter', () => {
 
 describe('작성 중 내용 보존', () => {
   afterEach(cleanup);
-
-  it('하위 항목 입력: 부모 카드를 편집했다가 취소해도 쓰던 글이 남는다', () => {
-    const { getByPlaceholderText, getByLabelText, getByText } = setupItem();
-    fireEvent.change(getByPlaceholderText('하위 항목 추가'), { target: { value: '쓰던 중' } });
-
-    fireEvent.click(getByLabelText('수정'));
-    fireEvent.click(getByText('취소'));
-
-    expect((getByPlaceholderText('하위 항목 추가') as HTMLInputElement).value).toBe('쓰던 중');
-  });
 
   it('할 일 입력: 키를 칠 때마다 부모에 알리지 않고, 화면을 떠날 때(언마운트) 쓰던 내용을 맡긴다', () => {
     const onDraftChange = vi.fn();

@@ -8,9 +8,6 @@ import { isImeComposing } from '../utils/ime';
 
 interface Props {
   todo: Todo;
-  /** 쓰던 하위 항목 입력. 카드(TodoItem)가 들고 있어 편집 모드로 바꿨다 돌아와도 유지된다 */
-  subText: string;
-  onSubTextChange: (text: string) => void;
   onAddSubtask: (todoId: string, text: string) => void;
   onToggleSubtask: (todoId: string, subId: string) => void;
   onDeleteSubtask: (todoId: string, subId: string) => void;
@@ -21,7 +18,8 @@ interface Props {
 const EMPTY_TEXT = '하위 항목 내용을 입력해 주세요.';
 
 // 할 일 카드의 하위 항목 목록(체크·수정·삭제·드래그 정렬)과 추가 입력
-export default function TodoItemSubtasks({ todo, subText, onSubTextChange, onAddSubtask, onToggleSubtask, onDeleteSubtask, onUpdateSubtask, onReorderSubtasks }: Props) {
+export default function TodoItemSubtasks({ todo, onAddSubtask, onToggleSubtask, onDeleteSubtask, onUpdateSubtask, onReorderSubtasks }: Props) {
+  const [subText, setSubText] = useState('');
   const [editingSubId, setEditingSubId] = useState<string | null>(null);
   const [editSubText, setEditSubText] = useState('');
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
@@ -34,7 +32,7 @@ export default function TodoItemSubtasks({ todo, subText, onSubTextChange, onAdd
   function handleAddSubtask() {
     if (showAddError({ text: subText.trim() ? undefined : EMPTY_TEXT })) return;
     onAddSubtask(todo.id, subText);
-    onSubTextChange('');
+    setSubText('');
   }
 
   function handleSubtaskKeyDown(e: React.KeyboardEvent) {
@@ -74,7 +72,7 @@ export default function TodoItemSubtasks({ todo, subText, onSubTextChange, onAdd
                 <div className="todo-item__sub-edit-row">
                   <input
                     id={`todo-sub-edit-${sub.id}`}
-                    className="todo-item__edit-field todo-item__edit-field--sm"
+                    className="todo-item__sub-edit-field"
                     type="text"
                     aria-label="하위 항목 수정"
                     {...fieldErrorProps(`todo-sub-edit-${sub.id}`, editErrors.text)}
@@ -165,7 +163,7 @@ export default function TodoItemSubtasks({ todo, subText, onSubTextChange, onAdd
           type="text"
           placeholder="하위 항목 추가"
           value={subText}
-          onChange={e => { onSubTextChange(e.target.value); clearAddError(); }}
+          onChange={e => { setSubText(e.target.value); clearAddError(); }}
           onKeyDown={handleSubtaskKeyDown}
           onBlur={() => clearAddError()} // 꼭 채워야 하는 칸이 아니므로, 쓰지 않고 떠나면 안내도 거둔다
         />

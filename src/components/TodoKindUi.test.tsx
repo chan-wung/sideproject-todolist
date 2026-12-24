@@ -1,6 +1,7 @@
-// 업무 종류(kind) 선택 화면의 동작: 입력창, 카드 편집 폼, 카드 배지
-import { describe, it, expect, vi, afterEach } from 'vitest';
+// 업무 종류(kind) 선택 화면의 동작: 입력창, 카드 배지, 수정창
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, fireEvent, cleanup, within } from '@testing-library/react';
+import TodoEditModal from './TodoEditModal';
 import TodoInput from './TodoInput';
 import TodoItem from './TodoItem';
 import type { Todo } from '../types/todo';
@@ -18,20 +19,17 @@ function makeTodo(overrides: Partial<Todo> = {}): Todo {
 }
 
 function renderItem(todo: Todo) {
-  const onUpdate = vi.fn();
   const noop = vi.fn();
-  const utils = render(
+  return render(
     <TodoItem
       todo={todo}
-      categories={['업무']}
       memos={[]}
       onToggle={noop} onDelete={noop} onPin={noop} onCopy={noop} onShare={noop} onKakaoShare={noop}
-      onDuplicate={noop} onUpdate={onUpdate} onAddSubtask={noop} onToggleSubtask={noop}
+      onDuplicate={noop} onEdit={noop} onAddSubtask={noop} onToggleSubtask={noop}
       onDeleteSubtask={noop} onUpdateSubtask={noop} onReorderSubtasks={noop}
       onToggleSubtasksCollapsed={noop} onOpenMemo={noop}
     />,
   );
-  return { ...utils, onUpdate };
 }
 
 describe('TodoInput 종류 선택', () => {
@@ -100,7 +98,7 @@ describe('TodoInput 종류 선택', () => {
   });
 });
 
-describe('TodoItem 종류 배지와 편집', () => {
+describe('TodoItem 종류 배지', () => {
   afterEach(() => cleanup());
 
   it('일반 업무에는 종류 배지가 없고, 정기 업무·연차에는 있다', () => {
@@ -130,16 +128,6 @@ describe('TodoItem 종류 배지와 편집', () => {
     expect(task.container.querySelector('.todo-item__memo-link')).not.toBeNull();
   });
 
-  it('연차 카드의 수정 폼에는 연결 메모 칸이 없다', () => {
-    const { container, queryByText } = renderItem(makeTodo({ kind: 'leave', text: '연차', dueDate: '2026-11-04' }));
-    fireEvent.click(container.querySelector('.todo-item__btn--edit') as HTMLElement);
-    expect(queryByText('연결 메모')).toBeNull();
-  });
-
-  function enterEdit(container: HTMLElement) {
-    fireEvent.click(container.querySelector('.todo-item__btn--edit') as HTMLElement);
-  }
-
   it('시작일이 있는 카드는 기간으로, 없는 카드는 마감일로 보여 준다', () => {
     const range = renderItem(makeTodo({ startDate: '2099-01-01', dueDate: '2099-01-05' }));
     expect(range.getByText(/기간: 2099\.01\.01 ~ 2099\.01\.05/)).toBeTruthy();
@@ -147,47 +135,58 @@ describe('TodoItem 종류 배지와 편집', () => {
     const single = renderItem(makeTodo({ dueDate: '2099-01-05' }));
     expect(single.getByText(/마감일: 2099\.01\.05/)).toBeTruthy();
   });
+});
 
-  it('편집 폼에서 기간을 지우고 저장하면 시작일과 마감일이 함께 지워진다', () => {
-    const utils = renderItem(makeTodo({ startDate: '2099-01-01', dueDate: '2099-01-05' }));
-    fireEvent.click(utils.getByRole('button', { name: '수정' }));
-    fireEvent.click(utils.getByRole('button', { name: '초기화' }));
-    fireEvent.click(utils.getByRole('button', { name: '수정' }));
-    const saved = utils.onUpdate.mock.calls[0][1];
-    expect(saved.startDate).toBeUndefined();
-    expect(saved.dueDate).toBeUndefined();
+describe('TodoEditModal 종류 선택', () => {
+  beforeEach(() => {
+    Object.assign(HTMLDialogElement.prototype, {
+      showModal(this: HTMLDialogElement) { this.setAttribute('open', ''); },
+      close(this: HTMLDialogElement) { this.removeAttribute('open'); },
+    });
+  });
+  afterEach(() => {
+    cleanup();
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'close');
   });
 
-  it('편집 폼에서 종류를 바꿔 저장하면 onUpdate에 kind가 담긴다', () => {
-    const { container, getByLabelText, onUpdate } = renderItem(makeTodo({ dueDate: '2099-01-01' }));
-    enterEdit(container);
+  function renderEdit(todo: Todo) {
+    const onSave = vi.fn();
+    const utils = render(<TodoEditModal todo={todo} categories={['업무']} memos={[]} onSave={onSave} onClose={vi.fn()} />);
+    const saveButton = () => utils.getByRole('button', { name: '수정' }) as HTMLButtonElement;
+    return { ...utils, onSave, saveButton };
+  }
+
+  it('기간을 지우고 저장하면 시작일과 마감일이 함께 지워진다', () => {
+    const { getByRole, saveButton, onSave } = renderEdit(makeTodo({ startDate: '2099-01-01', dueDate: '2099-01-05' }));
+    fireEvent.click(getByRole('button', { name: '초기화' }));
+    fireEvent.click(saveButton());
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ startDate: undefined, dueDate: undefined }));
+  });
+
+  it('종류를 바꿔 저장하면 kind가 담긴다', () => {
+    const { getByLabelText, saveButton, onSave } = renderEdit(makeTodo({ dueDate: '2099-01-01' }));
     fireEvent.change(getByLabelText('종류'), { target: { value: 'routine' } });
-    fireEvent.click(container.querySelector('.todo-item__edit-actions .btn--main') as HTMLElement);
-    expect(onUpdate).toHaveBeenCalledWith('t1', expect.objectContaining({ kind: 'routine' }));
+    fireEvent.click(saveButton());
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ kind: 'routine' }));
   });
 
-  it('연차·휴가는 날짜가 없으면 저장 버튼이 막힌다', () => {
-    const { container, getByLabelText, getByRole, onUpdate } = renderItem(makeTodo());
-    enterEdit(container);
+  it('연차·휴가는 날짜가 없으면 이유를 알리고 저장을 막는다 (Enter로도 저장되지 않는다)', () => {
+    const { getByLabelText, getByRole, saveButton, onSave } = renderEdit(makeTodo());
     fireEvent.change(getByLabelText('종류'), { target: { value: 'leave' } });
-    const save = container.querySelector('.todo-item__edit-actions .btn--main') as HTMLButtonElement;
-    expect(save.disabled).toBe(true);
+    expect(saveButton().disabled).toBe(true);
     expect(getByRole('alert').textContent).toContain('날짜');
-    fireEvent.click(save);
-    expect(onUpdate).not.toHaveBeenCalled();
+    fireEvent.keyDown(getByLabelText('내용'), { key: 'Enter' });
+    expect(onSave).not.toHaveBeenCalled();
   });
 
-  it('편집 폼에서 연차·휴가를 고르면 우선순위·프로젝트·반복 주기 칸이 사라지고 기본값으로 저장된다', () => {
-    const { container, getByLabelText, queryByLabelText, onUpdate } = renderItem(
-      makeTodo({ priority: 'high', category: '춘천시청', dueDate: '2099-01-01' }),
-    );
-    enterEdit(container);
-    expect(queryByLabelText('우선순위')).not.toBeNull();
+  it('연차·휴가를 고르면 우선순위·프로젝트·반복 주기·연결 메모 칸이 사라지고 기본값으로 저장된다', () => {
+    const { getByLabelText, queryByLabelText, saveButton, onSave } = renderEdit(makeTodo({ priority: 'high', category: '가나시청', dueDate: '2099-01-01' }));
+    const hidden = ['우선순위', '프로젝트', '반복 주기', '연결 메모'];
+    hidden.forEach(label => expect(queryByLabelText(label), label).not.toBeNull());
     fireEvent.change(getByLabelText('종류'), { target: { value: 'leave' } });
-    expect(queryByLabelText('우선순위')).toBeNull();
-    expect(queryByLabelText('프로젝트')).toBeNull();
-    expect(queryByLabelText('반복 주기')).toBeNull();
-    fireEvent.click(container.querySelector('.todo-item__edit-actions .btn--main') as HTMLElement);
-    expect(onUpdate).toHaveBeenCalledWith('t1', expect.objectContaining({ kind: 'leave', priority: 'medium', category: '기본', recurrence: undefined }));
+    hidden.forEach(label => expect(queryByLabelText(label), label).toBeNull());
+    fireEvent.click(saveButton());
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ kind: 'leave', priority: 'medium', category: '기본', recurrence: undefined }));
   });
 });

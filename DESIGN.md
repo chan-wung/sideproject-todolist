@@ -195,6 +195,7 @@ Always use `@include font(size, weight)` — never `font-size` or `font-weight` 
 - Padding: 28px 24px
 - Shadow: `0 20px 60px rgba(0,0,0,0.2)`
 - Backdrop: `rgba(0,0,0,0.5)`
+- 입력 창(할 일 수정 `TodoEditModal`): 최대 폭 640px, radius 12px. 제목 줄 + 칸(768px 이상 두 칸씩, 미만 한 칸씩) + 버튼 줄. 버튼은 높이 54px로 줄을 반씩 꽉 채우고 **왼쪽이 `수정`, 오른쪽이 `취소`**. 창이 화면보다 길면 창 전체가 스크롤되고 버튼 줄은 화면 아래에 붙어 있음
 
 ### Toasts
 - Background: `#191F28` (dark charcoal for info) or white with red border for error
@@ -303,7 +304,7 @@ src/styles/
   abstracts/  _variables.scss, _mixins.scss, _icons.scss, _icons_new.scss, _date-picker-base.scss
   base/       _reset.scss, _typography.scss, _accessibility.scss, _utilities.scss, _custom-scroll.scss
   components/ 컴포넌트마다 한 파일: _app-shell, _app-nav, _toolbar, _profile-menu, _page-head,
-              _todo-app, _todo-input, _todo-item, _todo-list, _filter-bar, _bulk-bar, _due-summary, _quick-nav,
+              _todo-app, _todo-input, _todo-item, _todo-edit-modal, _todo-list, _filter-bar, _bulk-bar, _due-summary, _quick-nav,
               _calendar, _calendar-time, _dashboard, _memo-page, _weekly-report, _period-nav,
               _date-picker, _date-range-picker, _form, _form-chk, _button, _toast,
               _settings-modal, _confirm-modal, _completion-log-modal, _recurrence-series-modal, _category-picker-modal,

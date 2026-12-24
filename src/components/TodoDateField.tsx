@@ -12,7 +12,7 @@ interface Props {
   'aria-labelledby'?: string;
 }
 
-// 할 일 등록·편집 폼이 같이 쓰는 날짜 칸.
+// 할 일 입력창과 수정창이 같이 쓰는 날짜 칸.
 // 연차·휴가는 보고서가 하루 기준이라 날짜 하나, 그 밖의 종류는 시작일~마감일 기간(마감일만도 가능)을 고른다.
 export default function TodoDateField({ kind, startDate, dueDate, onChange, className, 'aria-labelledby': ariaLabelledby }: Props) {
   if (kind === 'leave') {

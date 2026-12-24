@@ -86,8 +86,8 @@ const TODO = (id: string, text: string): Todo => ({ id, text, completed: false, 
 
 function itemProps(todo: Todo, onReorderSubtasks = vi.fn()): ComponentProps<typeof TodoItem> {
   return {
-    todo, categories: [], memos: [], onToggleSelect: vi.fn(), onToggleSubtasksCollapsed: vi.fn(), onToggle: vi.fn(), onDelete: vi.fn(), onPin: vi.fn(),
-    onCopy: vi.fn(), onShare: vi.fn(), onKakaoShare: vi.fn(), onDuplicate: vi.fn(), onUpdate: vi.fn(), onAddSubtask: vi.fn(), onToggleSubtask: vi.fn(),
+    todo, memos: [], onToggleSelect: vi.fn(), onToggleSubtasksCollapsed: vi.fn(), onToggle: vi.fn(), onDelete: vi.fn(), onPin: vi.fn(),
+    onCopy: vi.fn(), onShare: vi.fn(), onKakaoShare: vi.fn(), onDuplicate: vi.fn(), onEdit: vi.fn(), onAddSubtask: vi.fn(), onToggleSubtask: vi.fn(),
     onDeleteSubtask: vi.fn(), onUpdateSubtask: vi.fn(), onReorderSubtasks, onOpenMemo: vi.fn(),
   };
 }
@@ -107,8 +107,8 @@ describe('키보드·터치 순서 이동', () => {
 
   function listProps(sortKey: 'manual' | 'default', onReorderTodos = vi.fn()): ComponentProps<typeof TodoList> {
     return {
-      todos: [TODO('a', '첫째'), TODO('b', '둘째'), TODO('c', '셋째')], filterStatus: 'all', sortKey, categories: [], memos: [], onOpenMemo: vi.fn(),
-      onToggle: vi.fn(), onDelete: vi.fn(), onPin: vi.fn(), onCopy: vi.fn(), onShare: vi.fn(), onKakaoShare: vi.fn(), onDuplicate: vi.fn(), onUpdate: vi.fn(),
+      todos: [TODO('a', '첫째'), TODO('b', '둘째'), TODO('c', '셋째')], filterStatus: 'all', sortKey, memos: [], onOpenMemo: vi.fn(),
+      onToggle: vi.fn(), onDelete: vi.fn(), onPin: vi.fn(), onCopy: vi.fn(), onShare: vi.fn(), onKakaoShare: vi.fn(), onDuplicate: vi.fn(), onEdit: vi.fn(),
       onAddSubtask: vi.fn(), onToggleSubtask: vi.fn(), onDeleteSubtask: vi.fn(), onToggleSubtasksCollapsed: vi.fn(), onUpdateSubtask: vi.fn(), onReorderSubtasks: vi.fn(), onReorderTodos,
     };
   }

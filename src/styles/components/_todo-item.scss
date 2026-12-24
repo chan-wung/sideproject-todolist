@@ -40,12 +40,12 @@
     }
   }
 
-  // 팝업(더보기 메뉴·날짜 선택)이 열린 카드에는 transform·opacity를 걸지 않는다.
-  // 하나라도 걸리면 팝업의 z-index가 이 카드 안에서만 통해서, 아래 카드에 가리거나 커서를 따라 번갈아 앞으로 나와 눌리지 않는다
-  &:has(.todo-item__menu, .date-picker__dropdown, .date-range-picker__dropdown) {
+  // 더보기 메뉴가 열린 카드에는 transform·opacity를 걸지 않는다.
+  // 하나라도 걸리면 메뉴의 z-index가 이 카드 안에서만 통해서, 아래 카드에 가리거나 커서를 따라 번갈아 앞으로 나와 눌리지 않는다
+  &:has(.todo-item__menu) {
     opacity: 1;
     transform: none;
-    @include transition(box-shadow); // transform은 서서히 풀리는 동안에도 팝업을 가두므로 바로 푼다
+    @include transition(box-shadow); // transform은 서서히 풀리는 동안에도 메뉴를 가두므로 바로 푼다
   }
 
   &__select {
@@ -245,186 +245,6 @@
     }
   }
 
-  // ── 편집 모드 ──────────────────────────────────
-  &--editing {
-    padding: rem(16);
-    display: block;
-  }
-
-  &__edit-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: rem(10);
-  }
-
-  &__edit-main {
-    width: 100%;
-  }
-
-  &__edit-field {
-    width: 100%;
-    min-height: rem(40);
-    padding: rem(10) rem(12);
-    color: var(--txt-color-base);
-    background: var(--color-white);
-    border: 1px solid var(--color-border);
-    border-radius: 8px;
-    @include font(14);
-    resize: vertical;
-    @include transition(border-color);
-
-    &:focus {
-      border-color: color-mix(in srgb, var(--color-main) 90%, black);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-main) 10%, transparent);
-      outline: none;
-    }
-
-    &--sm {
-      height: rem(36);
-      @include font(13);
-    }
-
-    &--textarea {
-      height: auto;
-      min-height: rem(60);
-      padding: rem(12) rem(15);
-      line-height: 1.4;
-    }
-  }
-
-  &__edit-row {
-    display: flex;
-    flex-direction: column;
-    gap: rem(8);
-
-    @include tablet_pc {
-      flex-direction: row;
-      flex-wrap: wrap;
-
-      > * { flex: 1; min-width: rem(100); }
-    }
-  }
-
-  &__edit-group {
-    display: flex;
-    flex-direction: column;
-    gap: rem(4);
-  }
-
-  &__edit-label {
-    color: $gray6;
-    @include font(11, "Medium");
-  }
-
-  &__edit-hint {
-    padding: rem(10);
-    color: var(--color-main);
-    background: var(--color-main-10);
-    border-radius: 8px;
-    @include font(12);
-    line-height: 1.5;
-  }
-
-  &__edit-select {
-    width: 100%;
-    height: rem(45);
-    padding: 0 rem(28) 0 rem(10);
-    color: var(--txt-color-base);
-    background: svgIcoArrowDown($gray5) calc(100% - 8px) 50% / 10px no-repeat;
-    background-color: var(--color-white);
-    border: 1px solid var(--color-border);
-    border-radius: 8px;
-    @include font(13);
-    cursor: pointer;
-    @include transition(border-color);
-
-    &:focus {
-      border-color: var(--color-main);
-      outline: none;
-    }
-  }
-
-  &__edit-select {
-    &--high {
-      color: var(--color-on-accent); 
-      background: svgIcoArrowDown(#fff, var(--color-danger)) calc(100% - 8px) 50% / 10px no-repeat; 
-      border-color: var(--color-danger);
-    }
-    &--medium { 
-      color: var(--txt-color-tit); 
-      background-color: var(--color-sub); 
-      border-color: var(--color-sub);
-    }
-    &--low {
-      color: var(--color-on-accent); 
-      background: svgIcoArrowDown(#fff, var(--color-success)) calc(100% - 8px) 50% / 10px no-repeat; 
-      border-color: var(--color-success);
-    }
-  }
-
-  &__edit-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: rem(8);
-  }
-
-  &__category-suggest {
-    margin-top: rem(4);
-    display: none;
-    flex-wrap: wrap;
-    gap: rem(4);
-
-    @include tablet_pc {
-      display: flex;
-    }
-  }
-
-  &__category-suggest-btn {
-    padding: rem(3) rem(8);
-    color: var(--txt-color-base);
-    background: var(--color-white);
-    border: 1px solid var(--color-border);
-    border-radius: 10px;
-    @include font(11, "Medium");
-    cursor: pointer;
-    @include transition();
-
-    &:hover {
-      color: var(--color-main);
-      border-color: var(--color-main);
-    }
-
-    &--active {
-      color: var(--color-on-accent);
-      background: var(--color-main-fill);
-      border-color: var(--color-main-fill);
-    }
-  }
-
-  &__category-picker-btn {
-    height: rem(36);
-    margin-top: rem(4);
-    padding: 0 rem(12);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--color-main);
-    background: var(--color-white);
-    border: 1px dashed var(--color-main);
-    border-radius: 8px;
-    @include font(12, "Medium");
-    cursor: pointer;
-    @include transition();
-
-    &:hover {
-      background: color-mix(in srgb, var(--color-main) 8%, var(--color-white));
-    }
-
-    @include tablet_pc {
-      display: none;
-    }
-  }
-
   // ── 서브태스크 ──────────────────────────────────
   &__sub-toggle {
     flex-shrink: 0;
@@ -453,18 +273,6 @@
     &--collapsed {
       transform: rotate(180deg);
     }
-  }
-
-  &__memo-checklist {
-    max-height: rem(140);
-    padding: rem(8);
-    display: flex;
-    flex-wrap: wrap;
-    gap: rem(8) rem(16);
-    background: var(--color-white);
-    border: 1px solid var(--color-border);
-    border-radius: 8px;
-    overflow-y: auto;
   }
 
   &__memo-link {
@@ -566,6 +374,22 @@
     display: flex;
     align-items: center;
     gap: rem(4);
+  }
+
+  &__sub-edit-field {
+    width: 100%;
+    height: rem(45);
+    padding: rem(10) rem(12);
+    color: var(--txt-color-base);
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    @include font(13);
+
+    &:focus {
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-main) 10%, transparent);
+      outline: none;
+    }
   }
 
   &__btn-sub-edit,

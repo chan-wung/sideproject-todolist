@@ -8,6 +8,8 @@ interface Props {
   details?: string[];
   /** 확인 버튼 글자. 기본은 '삭제' */
   confirmLabel?: string;
+  /** 취소 버튼 글자. 기본은 '취소' */
+  cancelLabel?: string;
   /** 'danger'(기본, 빨강) 또는 되돌릴 수 있는 확인에 쓰는 'main' */
   confirmTone?: 'danger' | 'main';
   /** 모달을 닫지 않고 누를 수 있는 보조 동작 (예: 현재 데이터 내보내기) */
@@ -16,7 +18,7 @@ interface Props {
   onCancel: () => void;
 }
 
-export default function ConfirmModal({ message, details, confirmLabel = '삭제', confirmTone = 'danger', extraAction, onConfirm, onCancel }: Props) {
+export default function ConfirmModal({ message, details, confirmLabel = '삭제', cancelLabel = '취소', confirmTone = 'danger', extraAction, onConfirm, onCancel }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const msgId = useId();
 
@@ -44,7 +46,7 @@ export default function ConfirmModal({ message, details, confirmLabel = '삭제'
             </button>
           )}
           <button className="btn btn--outline-gray btn--sm" type="button" onClick={onCancel}>
-            취소
+            {cancelLabel}
           </button>
           <button
             className={confirmTone === 'danger' ? 'btn btn--sm confirm-modal__delete-btn' : 'btn btn--sm btn--main'}

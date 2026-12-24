@@ -98,6 +98,44 @@ describe('App 통합 흐름', () => {
     }
   });
 
+  describe('할 일 수정창', () => {
+    const card = () => document.querySelector('.todo-item') as HTMLElement;
+    const editor = () => screen.queryByRole('dialog', { name: '할 일 수정' });
+
+    // 카드에 하위 항목을 쓰다가 수정창을 열고 내용을 고친다
+    function openAndWrite() {
+      localStorage.setItem('todolist-items', JSON.stringify([(SEED['todolist-items'] as unknown[])[0]]));
+      localStorage.setItem('todolist-memos-array', JSON.stringify(SEED['todolist-memos-array']));
+      render(<App />);
+      fireEvent.change(within(card()).getByLabelText('새 하위 항목 내용'), { target: { value: '쓰던 하위 항목' } });
+      fireEvent.click(within(card()).getByLabelText('수정'));
+      fireEvent.change(within(editor()!).getByLabelText('내용'), { target: { value: '고친 업무' } });
+    }
+
+    const subtaskDraft = () => (within(card()).getByLabelText('새 하위 항목 내용') as HTMLInputElement).value;
+
+    it('저장하면 창이 닫히고 카드와 저장소가 바뀌며, 카드에 쓰던 하위 항목은 남는다', () => {
+      openAndWrite();
+      fireEvent.click(within(editor()!).getByRole('button', { name: '수정' }));
+      expect(editor()).toBeNull();
+      expect(card().querySelector('.todo-item__txt')!.textContent).toBe('고친 업무');
+      expect(stored('todolist-items')[0]).toMatchObject({ id: 'a', text: '고친 업무', dueDate: '2026-11-10', memoIds: ['m1'] });
+      expect(subtaskDraft()).toBe('쓰던 하위 항목');
+    });
+
+    it('저장하지 않고 닫으면 카드는 그대로이고, 다시 열면 원래 내용이 나온다', () => {
+      openAndWrite();
+      fireEvent.click(within(editor()!).getByRole('button', { name: '취소' }));
+      fireEvent.click(within(screen.getByRole('dialog', { name: /저장하지 않고 닫을까요/ })).getByRole('button', { name: '닫기' }));
+      expect(editor()).toBeNull();
+      expect(stored('todolist-items')[0].text).toBe('진행 업무');
+      expect(subtaskDraft()).toBe('쓰던 하위 항목');
+
+      fireEvent.click(within(card()).getByLabelText('수정'));
+      expect((within(editor()!).getByLabelText('내용') as HTMLTextAreaElement).value).toBe('진행 업무');
+    });
+  });
+
   describe('주간보고 복사', () => {
     function setupReport() {
       localStorage.setItem('todolist-items', JSON.stringify([SEED['todolist-items'] && (SEED['todolist-items'] as unknown[])[1]]));

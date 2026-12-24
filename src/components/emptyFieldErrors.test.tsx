@@ -3,6 +3,7 @@ import { render, fireEvent, cleanup, screen, within } from '@testing-library/rea
 import type { ComponentProps } from 'react';
 import CategoryPickerModal from './CategoryPickerModal';
 import RecurrenceSeriesModal from './RecurrenceSeriesModal';
+import TodoEditModal from './TodoEditModal';
 import TodoItem from './TodoItem';
 import type { RecurrenceSeries, Todo } from '../types/todo';
 
@@ -121,7 +122,7 @@ describe('빈칸으로 저장할 때의 안내', () => {
     });
   });
 
-  describe('할 일 카드', () => {
+  describe('할 일 카드와 수정창', () => {
     const SUB_ERROR = '하위 항목 내용을 입력해 주세요.';
     const TODO: Todo = {
       id: 't1', text: '보고서 작성', completed: false, priority: 'medium', category: '업무', createdAt: '2026-12-01T09:00:00',
@@ -131,21 +132,21 @@ describe('빈칸으로 저장할 때의 안내', () => {
     function setup() {
       const handlers = {
         onToggleSelect: vi.fn(), onToggleSubtasksCollapsed: vi.fn(), onToggle: vi.fn(), onDelete: vi.fn(), onPin: vi.fn(),
-        onCopy: vi.fn(), onShare: vi.fn(), onKakaoShare: vi.fn(), onDuplicate: vi.fn(), onUpdate: vi.fn(),
+        onCopy: vi.fn(), onShare: vi.fn(), onKakaoShare: vi.fn(), onDuplicate: vi.fn(), onEdit: vi.fn(),
         onAddSubtask: vi.fn(), onToggleSubtask: vi.fn(), onDeleteSubtask: vi.fn(), onUpdateSubtask: vi.fn(), onReorderSubtasks: vi.fn(), onOpenMemo: vi.fn(),
       };
-      render(<TodoItem todo={TODO} categories={['업무']} memos={[]} {...handlers} />);
+      render(<TodoItem todo={TODO} memos={[]} {...handlers} />);
       return handlers;
     }
 
-    it('내용을 비우고 수정하면 이유를 알리고, 다시 쓰면 안내가 사라진다', () => {
-      const { onUpdate } = setup();
-      fireEvent.click(screen.getByRole('button', { name: '수정' }));
-      const field = screen.getByRole('textbox', { name: '할 일 내용 수정' });
+    it('수정창에서 내용을 비우고 저장하면 이유를 알리고, 다시 쓰면 안내가 사라진다', () => {
+      const onSave = vi.fn();
+      render(<TodoEditModal todo={TODO} categories={[]} memos={[]} onSave={onSave} onClose={vi.fn()} />);
+      const field = screen.getByRole('textbox', { name: '내용' });
       fireEvent.change(field, { target: { value: '  ' } });
       fireEvent.click(screen.getByRole('button', { name: '수정' }));
 
-      expect(onUpdate).not.toHaveBeenCalled();
+      expect(onSave).not.toHaveBeenCalled();
       expect(field.getAttribute('aria-invalid')).toBe('true');
       expect(descriptions(field)).toEqual(['할 일 내용을 입력해 주세요.']);
       expect(document.activeElement).toBe(field);

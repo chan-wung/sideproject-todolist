@@ -7,10 +7,10 @@ import TodoList from './TodoList';
 function setup(props: Partial<ComponentProps<typeof TodoList>>) {
   const handlers = {
     onOpenMemo: vi.fn(), onToggle: vi.fn(), onDelete: vi.fn(), onPin: vi.fn(), onCopy: vi.fn(), onShare: vi.fn(), onKakaoShare: vi.fn(),
-    onDuplicate: vi.fn(), onUpdate: vi.fn(), onAddSubtask: vi.fn(), onToggleSubtask: vi.fn(), onDeleteSubtask: vi.fn(),
+    onDuplicate: vi.fn(), onEdit: vi.fn(), onAddSubtask: vi.fn(), onToggleSubtask: vi.fn(), onDeleteSubtask: vi.fn(),
     onToggleSubtasksCollapsed: vi.fn(), onUpdateSubtask: vi.fn(), onReorderSubtasks: vi.fn(), onReorderTodos: vi.fn(), onResetFilters: vi.fn(),
   };
-  render(<TodoList todos={[]} filterStatus="active" sortKey="default" categories={[]} memos={[]} {...handlers} {...props} />);
+  render(<TodoList todos={[]} filterStatus="active" sortKey="default" memos={[]} {...handlers} {...props} />);
   return handlers;
 }
 

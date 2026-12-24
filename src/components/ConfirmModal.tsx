@@ -1,4 +1,5 @@
 import { useId, useRef } from 'react';
+import type { SyntheticEvent } from 'react';
 import { useModalDialog } from '../hooks/useModalDialog';
 
 interface Props {
@@ -22,8 +23,13 @@ export default function ConfirmModal({ message, details, confirmLabel = '삭제'
   // 마운트되면 바로 열린다. Escape로 닫힐 때의 상태 동기화는 <dialog onCancel>로 위임
   const handleBackdropClick = useModalDialog(dialogRef, true, onCancel);
 
+  function handleEscape(e: SyntheticEvent) {
+    e.stopPropagation(); // React는 cancel을 바깥 <dialog>에도 전달한다. 막지 않으면 Esc 한 번에 뒤의 창까지 닫힌다
+    onCancel();
+  }
+
   return (
-    <dialog ref={dialogRef} className="confirm-modal" aria-labelledby={msgId} onClick={handleBackdropClick} onCancel={onCancel}>
+    <dialog ref={dialogRef} className="confirm-modal" aria-labelledby={msgId} onClick={handleBackdropClick} onCancel={handleEscape}>
       <div className="confirm-modal__container">
         <p className="confirm-modal__msg" id={msgId}>{message}</p>
         {details && details.length > 0 && (

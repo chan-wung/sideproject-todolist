@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from 'react';
+import type { SyntheticEvent } from 'react';
 import FieldError from './FieldError';
 import { fieldErrorProps, useFieldErrors } from '../hooks/useFieldErrors';
 import { useModalDialog } from '../hooks/useModalDialog';
@@ -23,6 +24,11 @@ export default function CategoryPickerModal({ categories, value, onApply, onClos
 
   const handleBackdropClick = useModalDialog(dialogRef, true, onClose);
 
+  function handleEscape(e: SyntheticEvent) {
+    e.stopPropagation(); // 이 창을 띄운 바깥 <dialog>까지 닫히지 않게 한다 (ConfirmModal과 같은 이유)
+    onClose();
+  }
+
   function handleApply() {
     const next = selected === CUSTOM ? customText.trim() : selected;
     if (showErrors({ custom: next ? undefined : '프로젝트 이름을 입력해 주세요.' })) return;
@@ -31,7 +37,7 @@ export default function CategoryPickerModal({ categories, value, onApply, onClos
   }
 
   return (
-    <dialog ref={dialogRef} className="category-picker-modal" aria-labelledby={titleId} onClick={handleBackdropClick} onCancel={onClose}>
+    <dialog ref={dialogRef} className="category-picker-modal" aria-labelledby={titleId} onClick={handleBackdropClick} onCancel={handleEscape}>
       <div className="category-picker-modal__container">
         <div className="category-picker-modal__header">
           <h2 className="category-picker-modal__tit" id={titleId}>프로젝트 선택</h2>

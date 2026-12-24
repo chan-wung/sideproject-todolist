@@ -63,6 +63,15 @@ describe('반복 일정 종료와 재개', () => {
     expect(confirmDialog()).toBeNull();
   });
 
+  it('확인창에서 Esc를 누르면 확인창만 닫히고 반복 일정 창은 남는다', () => {
+    const { onClose, onDelete } = setup();
+    press('삭제');
+    fireEvent(confirmDialog()!, new Event('cancel', { cancelable: true })); // Esc는 가장 위 <dialog>의 cancel로 온다
+    expect(confirmDialog()).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(onDelete).not.toHaveBeenCalled();
+  });
+
   it.each([['종료일이 없으면', undefined], ['종료일이 오늘이면', '2026-12-23']])('%s 묻지 않고 바로 재개한다', (_, endDate) => {
     const { onResume } = setup({ status: 'ended', endDate });
     press('재개');

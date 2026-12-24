@@ -47,7 +47,7 @@ npm run build    # tsc -b + vite build (타입 체크 포함)
   - `DatePickerParts.tsx`: `DatePicker`·`DateRangePicker`가 같이 쓰는 입력 칸·월 이동 헤더·요일/날짜 격자(`block` 접두사로 클래스 이름은 각 선택기 그대로). 두 선택기의 공통 스타일은 `abstracts/_date-picker-base.scss`의 `date-picker-base` 믹스인
   - `ScrollTopButton.tsx`: 스크롤이 내려가 있을 때만 나오는 `맨 위로` 버튼(스크롤 감지 포함)
   - `icons.tsx`: 인라인 SVG 아이콘 컴포넌트(툴바·메뉴 아이콘 포함, 이모지 대신 쓴다). 일부는 `size`·`className`·`decorative`를 받는다(`size="1em"`이면 글자 크기를 따름). **글자 옆에 붙일 때는 `className="ico-text"`**: 전역 reset이 `svg`를 `display: block`으로 두기 때문에 이 클래스 없이는 줄이 바뀐다
-  - `*Modal.tsx`: 모달 계열. 모두 `<dialog>` + `useModalDialog`
+  - `*Modal.tsx`: 모달 계열. 모두 `<dialog>` + `useModalDialog`. 다른 창 위에 뜨는 창(`ConfirmModal`·`CategoryPickerModal`)은 `onCancel`에서 `stopPropagation`한다(React가 `cancel`을 바깥 `<dialog>`까지 올려 `Esc` 한 번에 둘 다 닫힌다). 개발 서버의 StrictMode는 창을 닫았다 다시 여니, `onClose`(네이티브 `close`)를 쓸 때는 `e.currentTarget.open`이면 무시한다
   - `StorageNotice.tsx`: 화면 위 안내 — 저장 실패(내보내기·다시 저장), 읽을 수 없는 저장 데이터(원문 내려받기·보관본 지우기), 다른 탭이 데이터를 바꿈(이 탭 내용으로 계속·다른 탭 내용 불러오기). 상태는 `useStorageStatus`가 `utils/storage.ts`에서 구독한다
   - `UpdateNotice.tsx`: PWA 새 버전이 준비됐을 때의 `지금 새로고침`/`나중에` 안내 (`useUpdateReady`·`utils/pwaUpdate`)
 - `src/hooks/`
@@ -57,7 +57,7 @@ npm run build    # tsc -b + vite build (타입 체크 포함)
   - `useStorageStatus`(저장 실패·손상 보관본·다른 탭 변경 구독), `useUpdateReady`(새 버전 준비 여부), `useStableCallbacks`(핸들러 주소 고정, 목록 memo용)
   - `useBackupFlow`: 백업 내보내기·가져오기 흐름(`pendingImport`·`confirmImport`·`exportBackup`·`importFile`)
   - `useCalendarMonth`: 달력에 보이는 달·월 이동·앞 빈칸·일수 (`DatePicker`·`DateRangePicker`가 같이 씀. 캘린더 화면은 `anchor` 날짜 하나로 계산하므로 쓰지 않는다)
-  - `useFieldErrors`(폼의 칸별 오류: 저장을 누르면 `show`로 알리고 첫 번째 잘못된 칸으로 포커스, 값을 고치면 `clear`), `useSelection`(선택 모드), `useModalDialog`(열기/닫기·스크롤 잠금 + 바깥 클릭 닫기 핸들러를 돌려줌), `useDismiss`, `useTheme`(라이트/다크 저장 + `body[data-theme]`), `useDayChange`, `usePersistentState`, `useMemos`, `useWeeklyReports`(주별 보고서 저장본·복사 완료 기록)
+  - `useFieldErrors`(폼의 칸별 오류: 저장을 누르면 `show`로 알리고 첫 번째 잘못된 칸으로 포커스, 값을 고치면 `clear`), `useSelection`(선택 모드), `useModalDialog`(열기/닫기·스크롤 잠금·닫은 뒤 포커스 복귀 + 바깥 클릭 닫기 핸들러를 돌려줌. 안에서 누르기 시작해 바깥에서 뗀 것은 바깥 클릭으로 보지 않음), `useKeepInViewport`(날짜 팝업이 화면 옆으로 넘치면 안으로 밀고, 창 안에서는 다 보이게 창을 스크롤), `useDismiss`, `useTheme`(라이트/다크 저장 + `body[data-theme]`), `useDayChange`, `usePersistentState`, `useMemos`, `useWeeklyReports`(주별 보고서 저장본·복사 완료 기록)
   - `useToast`(토스트 상태), `useShareActions`(복사·공유·카카오 공유 실행 + 결과 토스트)
 - `src/constants/labels.ts`: 우선순위·반복 주기·업무 종류·화면 이름의 라벨과 옵션 목록
 - `src/utils/`: `date`(주 계산·기간 저장 모양 `normalizeRange` 포함), `recurrence`, `kind`(`normalizeKind`), `weeklyReport`(주간보고 글 생성), `calendar`(캘린더 기간 항목 `buildCalendarItems`·띠 배치 `layoutWeek`/`layoutMonth`·주·일 보기 `sundayWeekDates`/`layoutTimed`), `calendarClass`(띠·시간 블록 클래스 `itemClass`, 주말 색 `weekendMod`), `dashboard`(대시보드 숫자), `backup`(백업 파일 내려받기·`readBackupFile`로 읽기·알림 판단), `backupData`(백업 파일 읽기·검증 `parseBackup`), `leave`(연차 제목 만들기·등록 가능 여부 `leaveStatus`·제목에서 시각 읽기 `leaveTimeRange`), `share`(복사·공유와 토스트 문구), `list`(`moveItem`), `storage`(`readStorage`·`writeStorage`), `memoData`(`validateMemos`)·`weeklyReportData`(주간보고 저장 데이터 타입과 `validateWeeklyReportData`)·`todoOps`(없어진 메모의 연결 지우기 `withValidMemoLinks`·`pruneMemoLinksIn`), `todoData`(할 일·완료 이력 검증과 옛 형식 마이그레이션 `validateTodos`·`validateCompletionLog`, `toCompletionLogEntry`), `todoFilter`(`filterTodos`·`sortTodos`), `classNames`(`cx`), `text`(`truncate`)

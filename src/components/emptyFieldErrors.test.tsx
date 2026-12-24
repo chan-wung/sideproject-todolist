@@ -24,6 +24,7 @@ describe('빈칸으로 저장할 때의 안내', () => {
       showModal(this: HTMLDialogElement) { this.setAttribute('open', ''); },
       close(this: HTMLDialogElement) { this.removeAttribute('open'); },
     });
+    Object.assign(Element.prototype, { scrollIntoView: vi.fn() }); // 창 안에서 날짜 팝업을 열 때 쓴다
   });
 
   afterEach(() => {
@@ -31,6 +32,7 @@ describe('빈칸으로 저장할 때의 안내', () => {
     vi.useRealTimers();
     Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
     Reflect.deleteProperty(HTMLDialogElement.prototype, 'close');
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
     document.body.style.overflow = '';
   });
 

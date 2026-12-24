@@ -116,9 +116,9 @@ Always use `@include font(size, weight)` — never `font-size` or `font-weight` 
 
 **Outline Gray (`.btn--outline-gray`)**
 - Background: transparent
-- Text: `var(--txt-color-base)`
-- Border: 1px solid `var(--color-border)`
+- Text, Border(1px): `var(--color-neutral-text)` (다크모드에서는 밝은 회색으로 바뀜)
 - Radius: 8px
+- Hover, Focus: `#555555` 배경 + 흰 글자
 - Use: Cancel, secondary actions
 
 **Size modifiers**: `--sm` (height 34px, 13px), `--lg` (height 52px, 16px)

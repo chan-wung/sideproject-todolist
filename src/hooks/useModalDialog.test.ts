@@ -113,6 +113,43 @@ describe('useModalDialog', () => {
     expect(document.body.style.overflow).toBe('');
   });
 
+  describe('닫은 뒤의 포커스', () => {
+    // 창을 연 버튼과, 창 안에서 포커스를 가진 버튼
+    function setupWithFocus() {
+      const opener = document.body.appendChild(document.createElement('button'));
+      opener.focus();
+      const { dialog, hook } = setup(true);
+      const inside = dialog.appendChild(document.createElement('button'));
+      inside.focus();
+      return { opener, dialog, hook };
+    }
+
+    it('창이 화면에서 먼저 빠져 포커스가 사라졌으면 창을 연 버튼으로 돌려준다', () => {
+      const { opener, dialog, hook } = setupWithFocus();
+      dialog.remove(); // React는 화면에서 먼저 빼고 나서 정리 함수를 부른다
+      expect(document.activeElement).toBe(document.body);
+      hook.unmount();
+      expect(document.activeElement).toBe(opener);
+    });
+
+    it('그사이 포커스가 다른 곳으로 옮겨 갔으면 건드리지 않는다', () => {
+      const { dialog, hook } = setupWithFocus();
+      const other = document.body.appendChild(document.createElement('button'));
+      dialog.remove();
+      other.focus();
+      hook.unmount();
+      expect(document.activeElement).toBe(other);
+    });
+
+    it('창을 연 버튼도 사라졌으면(지우기를 확인한 경우) 오류 없이 넘어간다', () => {
+      const { opener, dialog, hook } = setupWithFocus();
+      dialog.remove();
+      opener.remove();
+      expect(() => hook.unmount()).not.toThrow();
+      expect(document.activeElement).toBe(document.body);
+    });
+  });
+
   describe('바깥(backdrop) 클릭', () => {
     function setupWithClose() {
       const onClose = vi.fn();
@@ -136,6 +173,19 @@ describe('useModalDialog', () => {
       const { inner, onClose, click } = setupWithClose();
       click(inner);
       expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it('안쪽에서 누르기 시작해 바깥에서 떼면(글을 끌어 고르는 중) 닫지 않고, 바깥에서 누르기 시작하면 닫는다', () => {
+      const { dialog, inner, onClose, click } = setupWithClose();
+      const press = (target: Element) => target.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+
+      press(inner);
+      click(dialog); // 누른 곳과 뗀 곳이 다르면 click은 둘을 함께 감싼 <dialog>에 온다
+      expect(onClose).not.toHaveBeenCalled();
+
+      press(dialog);
+      click(dialog);
+      expect(onClose).toHaveBeenCalledTimes(1);
     });
 
     it('onClose를 안 넘기면 눌러도 아무 일 없다', () => {

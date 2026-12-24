@@ -116,6 +116,7 @@
     top: calc(100% + 4px);
     left: 0;
     z-index: 100;
+    scroll-margin: rem(16); // 창 안에서 열려 스크롤될 때 화면 끝에 붙지 않게 한다
   }
 
   &__header {

@@ -28,7 +28,7 @@
 
   // --- Outline variants ---
   &--outline      { @include btn-outline(var(--color-main-text), var(--color-main-fill)); }
-  &--outline-gray { @include btn-outline($gray5); }
+  &--outline-gray { @include btn-outline(var(--color-neutral-text), $gray5); }
 
   // --- Size variants ---
   &--sm {

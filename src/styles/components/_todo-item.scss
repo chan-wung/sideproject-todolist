@@ -40,6 +40,14 @@
     }
   }
 
+  // 팝업(더보기 메뉴·날짜 선택)이 열린 카드에는 transform·opacity를 걸지 않는다.
+  // 하나라도 걸리면 팝업의 z-index가 이 카드 안에서만 통해서, 아래 카드에 가리거나 커서를 따라 번갈아 앞으로 나와 눌리지 않는다
+  &:has(.todo-item__menu, .date-picker__dropdown, .date-range-picker__dropdown) {
+    opacity: 1;
+    transform: none;
+    @include transition(box-shadow); // transform은 서서히 풀리는 동안에도 팝업을 가두므로 바로 푼다
+  }
+
   &__select {
     flex-shrink: 0;
     padding-top: rem(2);

@@ -253,8 +253,9 @@ export default function RecurrenceSeriesModal({ isOpen, onClose, seriesList, tod
                 const isEditing = editingId === s.id;
                 const kind = normalizeKind(s.kind);
 
+                // 편집하는 동안에는 흐리게 하지 않는다. opacity가 걸리면 날짜 선택 팝업이 이 항목 안에 갇혀 아래 항목에 가린다
                 return (
-                  <li key={s.id} className={cx('recurrence-modal__item', s.status === 'ended' ? 'recurrence-modal__item--ended' : '')}>
+                  <li key={s.id} className={cx('recurrence-modal__item', s.status === 'ended' && !isEditing ? 'recurrence-modal__item--ended' : '')}>
                     {isEditing ? (
                       <div className="recurrence-modal__edit" ref={editRef}>
                         <div className="recurrence-modal__field">

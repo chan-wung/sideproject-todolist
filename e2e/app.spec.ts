@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Locator, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 
 // 실제 브라우저에서 확인하는 핵심 흐름. 데이터는 모두 가상의 값이고, 테스트마다 새 브라우저 컨텍스트(빈 저장소)로 시작한다.
@@ -251,6 +251,98 @@ test.describe('날짜 선택기', () => {
       expect(await background(), kind).toBe(rest)
       await page.keyboard.press('Escape')
     }
+  })
+})
+
+test.describe('카드에서 여는 팝업', () => {
+  // 커서를 target에 세워 둔 0.6초 동안 popup이 맨 위가 아니었던 프레임 수.
+  // 한 번만 보면 팝업과 아래 카드가 번갈아 앞으로 나오는 깜빡임을 놓친다
+  async function coveredFrames(page: Page, target: Locator, popup: Locator) {
+    const box = (await target.boundingBox())!
+    const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+    // 팝업 왼쪽 바깥, 곧 아래 카드 위에서 들어온다. 아래 카드의 hover 효과가 남아 있어 가장 가려지기 쉬운 길이다
+    await page.mouse.move((await popup.boundingBox())!.x - 20, point.y)
+    await page.evaluate(() => Promise.allSettled(document.getAnimations().map(animation => animation.finished)))
+    await page.mouse.move(point.x, point.y, { steps: 5 })
+    return popup.evaluate((el, { x, y }) => new Promise<number>(resolve => {
+      const end = performance.now() + 600
+      let covered = 0
+      const check = () => {
+        if (!el.contains(document.elementFromPoint(x, y))) covered++
+        if (performance.now() < end) requestAnimationFrame(check)
+        else resolve(covered)
+      }
+      check()
+    }), point)
+  }
+
+  // 팝업의 날짜 칸 중 아래 카드(항목)와 겹치는 첫 칸과 마지막 칸
+  async function daysOver(popup: Locator, below: Locator) {
+    const { y, height } = (await below.boundingBox())!
+    const days = await popup.locator('[data-day]').all()
+    const boxes = await Promise.all(days.map(day => day.boundingBox()))
+    const over = days.filter((_, i) => boxes[i]!.y > y && boxes[i]!.y + boxes[i]!.height < y + height)
+    expect(over.length, '아래 카드와 겹치는 날짜 칸이 있어야 의미가 있는 검사다').toBeGreaterThan(1)
+    return [over[0], over[over.length - 1]]
+  }
+
+  test('수정하는 카드의 날짜 선택 팝업이 아래 카드에 가리지 않고 눌린다', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 1400 }) // 팝업과 아래 카드가 스크롤 없이 다 보이는 높이
+    await page.goto('/todos')
+    for (let i = 1; i <= 3; i++) await addTodo(page, `E2E 겹침 업무 ${i}`)
+    await page.getByRole('button', { name: '수정', exact: true }).first().click()
+    await page.locator('.todo-item--editing .date-range-picker__input').click()
+
+    const popup = page.locator('.date-range-picker__dropdown')
+    for (const day of await daysOver(popup, page.locator('.todo-item').nth(1))) {
+      expect(await coveredFrames(page, day, popup)).toBe(0)
+      await page.mouse.down()
+      await page.mouse.up()
+      await expect(day).toHaveAttribute('aria-pressed', 'true')
+      await page.locator('.todo-item--editing .date-range-picker__clear').click() // 비우면 팝업이 닫힌다
+      await page.locator('.todo-item--editing .date-range-picker__input').click()
+    }
+  })
+
+  // 진행 중 카드는 hover의 transform, 완료 카드는 흐리게 하는 opacity가 메뉴를 카드 안에 가둘 수 있다
+  for (const status of ['진행 중', '완료']) {
+    test(`${status} 카드의 더보기 메뉴가 아래 카드에 가리지 않고 맨 아래 항목까지 눌린다`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 1400 })
+      await page.goto('/todos')
+      for (let i = 1; i <= 2; i++) await addTodo(page, `E2E 순서 업무 ${i}`)
+      if (status === '완료') {
+        for (let i = 0; i < 2; i++) await page.locator('.todo-item__check').first().click()
+        await page.getByRole('button', { name: '완료', exact: true }).click()
+      }
+      await page.getByRole('button', { name: '직접 정렬', exact: true }).click()
+      const titles = page.locator('.todo-item__txt')
+      const [first, second] = await titles.allInnerTexts()
+
+      await page.getByRole('button', { name: '더보기', exact: true }).first().click()
+      const menu = page.locator('.todo-item__menu')
+      expect(await coveredFrames(page, menu.getByRole('button', { name: '아래로 이동' }), menu)).toBe(0)
+      await page.mouse.down()
+      await page.mouse.up()
+      await expect(titles).toHaveText([second, first])
+    })
+  }
+
+  test('종료된 반복 일정을 편집할 때 날짜 선택 팝업이 아래 일정에 가리지 않는다', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 1400 })
+    await page.addInitScript(() => {
+      const series = [1, 2, 3].map(n => ({ id: `e2e-series-${n}`, text: `E2E 끝난 반복 ${n}`, category: '기본', priority: 'medium', frequency: 'weekly', anchorDate: '2026-11-02', status: 'ended', createdAt: '2026-11-02T03:00:00.000Z' }))
+      localStorage.setItem('todolist-recurrence-series', JSON.stringify(series))
+    })
+    await page.goto('/todos')
+    const profile = page.locator('.profile-menu--nav')
+    await profile.getByTitle('프로필 메뉴').click()
+    await profile.getByRole('button', { name: '반복 일정', exact: true }).click()
+    const items = page.locator('.recurrence-modal__item')
+    await items.first().getByRole('button', { name: '편집' }).click()
+    await items.first().locator('.date-picker__input').first().click()
+
+    const popup = page.locator('.date-picker__dropdown')
+    for (const day of await daysOver(popup, items.nth(1))) expect(await coveredFrames(page, day, popup)).toBe(0)
   })
 })
 

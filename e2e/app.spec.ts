@@ -251,14 +251,46 @@ test.describe('캘린더', () => {
 })
 
 test.describe('날짜 선택기', () => {
+  // 기간 선택기(일반 업무)와 하루 선택기(연차)를 차례로 본다
+  const pickers = [
+    { kind: 'task', input: '.date-range-picker__input', day: '.date-range-picker__cell--day', picked: '.date-range-picker__cell--range-start' },
+    { kind: 'leave', input: '.date-picker__input', day: '.date-picker__cell--day', picked: '.date-picker__cell--selected' },
+  ]
+
+  test('일요일은 빨간색, 토요일은 파란색이고 고른 날은 주말이어도 흰 글자다', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-23T10:00:00')) // 수요일. 오늘 칸의 색이 섞이지 않게 고정한다
+    await page.goto('/todos')
+
+    const color = (cell: Locator) => cell.first().evaluate(async el => {
+      await Promise.all(el.getAnimations().map(animation => animation.finished))
+      return getComputedStyle(el).color
+    })
+    for (const { kind, input, day, picked } of pickers) {
+      await page.getByLabel('종류', { exact: true }).selectOption(kind)
+      await page.locator(input).first().click()
+      // 앞에서 고른 날짜가 이어져 있을 수 있어, 고르지 않은 칸만 본다
+      const on = (weekday: string) => page.locator(`${day}[aria-pressed="false"][aria-label$="${weekday}"]`)
+      const [red, blue, black] = [await color(on('일요일')), await color(on('토요일')), await color(on('월요일'))]
+      expect(new Set([red, blue, black]).size, kind).toBe(3)
+
+      const head = (name: string) => page.locator(day.replace('--day', '--head')).filter({ hasText: name })
+      expect([await color(head('일')), await color(head('토'))], kind).toEqual([red, blue])
+
+      for (const weekday of ['일요일', '토요일']) {
+        await on(weekday).first().click()
+        if (kind === 'leave') await page.locator(input).first().click() // 하루 선택기는 고르면 닫힌다
+        expect(await color(page.locator(picked)), `${kind} ${weekday}`).toBe('rgb(255, 255, 255)')
+        // 기간 선택기는 고르던 시작일을 버리고 새로 연다
+        if (kind === 'task') { await page.keyboard.press('Escape'); await page.locator(input).first().click() }
+      }
+      await page.keyboard.press('Escape')
+    }
+  })
+
   test('고른 날짜에 커서를 올려도 파란 배경이 그대로라 숫자가 보인다', async ({ page }) => {
     await page.goto('/todos')
 
-    // 기간 선택기(일반 업무)와 하루 선택기(연차)를 차례로 본다. 고른 칸은 커서가 있든 없든 같은 배경이어야 한다
-    const pickers = [
-      { kind: 'task', input: '.date-range-picker__input', day: '.date-range-picker__cell--day', picked: '.date-range-picker__cell--range-start' },
-      { kind: 'leave', input: '.date-picker__input', day: '.date-picker__cell--day', picked: '.date-picker__cell--selected' },
-    ]
+    // 고른 칸은 커서가 있든 없든 같은 배경이어야 한다
     for (const { kind, input, day, picked } of pickers) {
       await page.getByLabel('종류', { exact: true }).selectOption(kind)
       await page.locator(input).first().click()

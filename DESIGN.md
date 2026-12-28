@@ -184,6 +184,11 @@ Always use `@include font(size, weight)` — never `font-size` or `font-weight` 
 - The message disappears as soon as that field is edited
 - Exception: the sticky todo input answers with a toast, not a line below the field
 
+### Date Pickers (`DatePicker`, `DateRangePicker`)
+- Weekday names and day numbers: Sunday `var(--color-sunday)`, Saturday `var(--color-saturday)`, same as the calendar
+- Today: bold number with a 4px dot under it. No ring or fill — those read as the picked day
+- Picked day: `var(--color-main-fill)` background with white text, on weekends too
+
 ### Notices (`Notice`, `NoticeButton`)
 - For messages that stay until handled: backup reminder, storage problems, new version, weekly-report gaps. Short-lived results use a toast
 - `main`: Blue Light 5 background, Blue Light 20 border. `danger`: only when data may be lost

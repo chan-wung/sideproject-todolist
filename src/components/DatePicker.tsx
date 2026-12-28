@@ -4,6 +4,8 @@ import { useKeepInViewport } from '../hooks/useKeepInViewport';
 import { useCalendarMonth } from '../hooks/useCalendarMonth';
 import { dateStr, formatFullDate, todayStr } from '../utils/date';
 import { PickerTrigger, PickerHeader, PickerGrid } from './DatePickerParts';
+import { cx } from '../utils/classNames';
+import { weekendMod } from '../utils/calendarClass';
 
 interface Props {
   value: string;
@@ -50,7 +52,13 @@ export default function DatePicker({ value, onChange, placeholder = '마감일 �
       <button
         key={day}
         type="button"
-        className={`date-picker__cell date-picker__cell--day${isSelected ? ' date-picker__cell--selected' : ''}${isToday ? ' date-picker__cell--today' : ''}`}
+        className={cx(
+          'date-picker__cell',
+          'date-picker__cell--day',
+          weekendMod('date-picker__cell', (blankCount + i) % 7),
+          isToday ? 'date-picker__cell--today' : '',
+          isSelected ? 'date-picker__cell--selected' : '',
+        )}
         onClick={() => handleDayClick(day)}
         data-day={day}
         aria-label={formatFullDate(str)}

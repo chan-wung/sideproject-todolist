@@ -184,9 +184,32 @@
       @include transition();
     }
 
+    // 토요일 글자도 파란색이라 오늘은 색 말고 숫자 아래 점으로도 구분한다 (테두리나 배경은 고른 날처럼 보인다)
     &--today {
       color: var(--color-main);
       @include font(13, "Bold");
+      position: relative;
+
+      &::after {
+        content: '';
+        width: rem(4);
+        height: rem(4);
+        background: currentColor;
+        border-radius: 50%;
+        position: absolute;
+        bottom: rem(6);
+        left: 50%;
+        transform: translateX(-50%);
+      }
+    }
+
+    // 요일 이름과 날짜에 같이 쓴다. 고른 날의 흰 글자는 이 뒤에 오는 각 선택기 파일에서 정하므로 주말이어도 흰색이다
+    &--sun {
+      color: var(--color-sunday);
+    }
+
+    &--sat {
+      color: var(--color-saturday);
     }
   }
 }

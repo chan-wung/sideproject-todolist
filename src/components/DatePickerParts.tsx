@@ -2,6 +2,7 @@ import type { KeyboardEvent, ReactNode, RefObject } from 'react';
 import { WEEKDAYS } from '../utils/date';
 import { CalendarIcon, ClearIcon } from './icons';
 import { cx } from '../utils/classNames';
+import { weekendMod } from '../utils/calendarClass';
 
 // DatePicker(날짜 하나)와 DateRangePicker(기간)가 같이 쓰는 마크업 조각.
 // block은 클래스 접두사(`date-picker` / `date-range-picker`)라 BEM 클래스 이름은 각 선택기 그대로 나온다.
@@ -94,8 +95,8 @@ export function PickerGrid({ block, blankCount, children }: GridProps) {
 
   return (
     <div className={`${block}__grid`} onKeyDown={handleKeyDown}>
-      {WEEKDAYS.map(d => (
-        <div key={d} className={`${block}__cell ${block}__cell--head`}>{d}</div>
+      {WEEKDAYS.map((d, dow) => (
+        <div key={d} className={cx(`${block}__cell`, `${block}__cell--head`, weekendMod(`${block}__cell`, dow))}>{d}</div>
       ))}
       {Array.from({ length: blankCount }).map((_, i) => (
         <div key={`blank-${i}`} className={`${block}__cell ${block}__cell--empty`} />

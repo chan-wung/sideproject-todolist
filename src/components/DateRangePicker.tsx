@@ -5,6 +5,7 @@ import { useCalendarMonth } from '../hooks/useCalendarMonth';
 import { dateStr, formatFullDate, todayStr } from '../utils/date';
 import { PickerTrigger, PickerHeader, PickerGrid } from './DatePickerParts';
 import { cx } from '../utils/classNames';
+import { weekendMod } from '../utils/calendarClass';
 
 interface Props {
   startValue: string;
@@ -84,6 +85,7 @@ export default function DateRangePicker({ startValue, endValue, onChange, placeh
         className={cx(
           'date-range-picker__cell',
           'date-range-picker__cell--day',
+          weekendMod('date-range-picker__cell', (blankCount + i) % 7),
           isToday ? 'date-range-picker__cell--today' : '',
           isInRange ? 'date-range-picker__cell--in-range' : '',
           isRangeStart ? 'date-range-picker__cell--range-start' : '',

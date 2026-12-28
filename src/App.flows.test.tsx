@@ -23,7 +23,7 @@ const SEED: Record<(typeof KEYS)[number], unknown> = {
   'todolist-memos-array': [{ id: 'm1', title: '서버 메모', content: '아이디: test' }],
   'todolist-completion-log': [{ id: 'old', text: '지난 업무', category: '기본', priority: 'low', completedAt: '2026-10-28T10:00:00' }],
   'todolist-recurrence-series': [{
-    id: 'ser', text: '주간 점검', category: '기본', priority: 'medium', frequency: 'weekly', anchorDate: '2099-01-01', status: 'active', createdAt: '2026-11-01T09:00:00',
+    id: 'ser', text: '주간 점검', category: '기본', priority: 'medium', frequency: 'weekly', anchorDate: '2099-01-01', spanDays: 2, status: 'active', lastMaterializedDate: '2099-01-01', createdAt: '2026-11-01T09:00:00',
   }],
   'todolist-weekly-reports': { drafts: { '2026-11-02': '직접 고친 보고' }, copiedWeeks: ['2026-10-26'] },
 };
@@ -96,6 +96,44 @@ describe('App 통합 흐름', () => {
     for (const key of KEYS) {
       expect(stored(key), key).toEqual(before[key]);
     }
+  });
+
+  describe('할 일에 반복을 걸면', () => {
+    const toast = () => document.querySelector('.toast') as HTMLElement;
+    const cards = () => [...document.querySelectorAll('.todo-item')].map(el => el.textContent);
+    const recurrenceWindow = () => screen.queryByRole('dialog', { name: '반복 일정' });
+
+    it('입력창에서는 첫 회차가 바로 보이고, 다음 회차가 언제 생기는지 알려 주며, 규칙을 보는 창을 연다', () => {
+      render(<App />);
+      fireEvent.change(screen.getByLabelText('할 일 내용'), { target: { value: '주간 점검' } });
+      fireEvent.change(screen.getByLabelText('반복 주기'), { target: { value: 'weeklyFirstWorkday' } });
+      fireEvent.click(screen.getByRole('button', { name: '추가' }));
+
+      // 오늘은 수요일이라 이번 주 첫 근무일은 지났다
+      expect(cards()).toHaveLength(1);
+      expect(cards()[0]).toContain('마감일: 2026.11.09');
+      expect(toast().textContent).toContain('매주 첫 근무일 반복으로 등록했습니다. 다음 회차는 11월 16일 (월)에 저절로 생깁니다.');
+
+      expect(recurrenceWindow()).toBeNull();
+      fireEvent.click(within(toast()).getByRole('button', { name: '반복 일정 보기' }));
+      expect(within(recurrenceWindow()!).getByText('주간 점검')).toBeTruthy();
+      expect(toast()).toBeNull();
+    });
+
+    it('수정창에서도 같은 안내를 보여 주고, 반복을 걸지 않으면 안내하지 않는다', () => {
+      localStorage.setItem('todolist-items', JSON.stringify([(SEED['todolist-items'] as object[])[0]])); // 마감일 11/10(화)
+      render(<App />);
+      const save = (change?: () => void) => {
+        fireEvent.click(screen.getByLabelText('수정'));
+        change?.();
+        fireEvent.click(within(screen.getByRole('dialog', { name: '할 일 수정' })).getByRole('button', { name: '수정' }));
+      };
+      save();
+      expect(toast()).toBeNull();
+      save(() => fireEvent.change(within(screen.getByRole('dialog', { name: '할 일 수정' })).getByLabelText('반복 주기'), { target: { value: 'weekly' } }));
+      expect(cards()).toHaveLength(1);
+      expect(toast().textContent).toContain('매주 반복으로 등록했습니다. 다음 회차는 11월 17일 (화)에 저절로 생깁니다.');
+    });
   });
 
   describe('할 일 수정창', () => {

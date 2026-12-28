@@ -4,8 +4,8 @@ import { useModalDialog } from '../hooks/useModalDialog';
 import { DEFAULT_CATEGORY, PRIORITY_LABEL, PRIORITY_OPTIONS, FREQUENCY_LABEL, FREQUENCY_OPTIONS, KIND_LABEL, KIND_OPTIONS } from '../constants/labels';
 import type { Todo, RecurrenceSeries, RecurrenceFrequency, TodoKind } from '../types/todo';
 import { normalizeKind, kindAllowsRecurrence } from '../utils/kind';
-import { isPastEnd } from '../utils/recurrence';
-import { formatDate, todayStr, upcomingOccurrences } from '../utils/date';
+import { dayOffDates, isPastEnd, occurrenceStart, upcomingDates } from '../utils/recurrence';
+import { formatDate, formatDateRange, todayStr } from '../utils/date';
 import Badge, { KindBadge, PriorityBadge } from './Badge';
 import ConfirmModal from './ConfirmModal';
 import DatePicker from './DatePicker';
@@ -160,6 +160,7 @@ export default function RecurrenceSeriesModal({ isOpen, onClose, seriesList, tod
   if (!isOpen) return null;
 
   const today = todayStr();
+  const daysOff = dayOffDates(todos);
 
   function handleAddSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -248,7 +249,7 @@ export default function RecurrenceSeriesModal({ isOpen, onClose, seriesList, tod
               {ordered.map(s => {
                 const instanceCount = todos.filter(t => t.seriesId === s.id).length;
                 const upcoming = s.status === 'active'
-                  ? upcomingOccurrences(s.anchorDate, s.frequency, today, 3, s.endDate)
+                  ? upcomingDates(s, today, 3, daysOff)
                   : [];
                 const isEditing = editingId === s.id;
                 const kind = normalizeKind(s.kind);
@@ -301,7 +302,7 @@ export default function RecurrenceSeriesModal({ isOpen, onClose, seriesList, tod
                             {s.status === 'ended'
                               ? '이 반복은 종료되어 더 이상 회차가 생성되지 않습니다.'
                               : upcoming.length > 0
-                                ? <>다음 예정: {upcoming.map(formatDate).join(' · ')}</>
+                                ? <>다음 예정: {upcoming.map(d => formatDateRange(occurrenceStart(s, d), d)).join(' · ')}</>
                                 : '예정된 회차가 없습니다.'}
                           </p>
                         </div>

@@ -58,8 +58,7 @@ function toUpdates(form: EditForm): TodoUpdates {
     kind: form.kind,
     priority: isLeave ? 'medium' : form.priority, // 연차·휴가는 우선순위·프로젝트를 쓰지 않아 기본값으로 저장한다
     category: isLeave ? DEFAULT_CATEGORY : form.category.trim() || DEFAULT_CATEGORY,
-    // 연차는 하루 기준이라 시작일을 지운다. 새로 반복을 지정하는 경우도 마감일 기준이라 쓰지 않는다.
-    startDate: !isLeave && !recurrence && form.startDate ? form.startDate : undefined,
+    startDate: !isLeave && form.startDate ? form.startDate : undefined, // 연차는 하루 기준이라 시작일을 지운다
     dueDate: form.dueDate || undefined,
     recurrence,
     memoIds: form.memoIds.length > 0 ? form.memoIds : undefined,

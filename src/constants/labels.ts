@@ -20,10 +20,11 @@ export const DEFAULT_CATEGORY = '기본';
 export const FREQUENCY_LABEL: Record<RecurrenceFrequency, string> = {
   daily: '매일',
   weekly: '매주',
+  weeklyFirstWorkday: '매주 첫 근무일',
   monthly: '매월',
 };
 
-export const FREQUENCY_OPTIONS: RecurrenceFrequency[] = ['daily', 'weekly', 'monthly'];
+export const FREQUENCY_OPTIONS: RecurrenceFrequency[] = ['daily', 'weekly', 'weeklyFirstWorkday', 'monthly'];
 
 export const KIND_LABEL: Record<TodoKind, string> = {
   task: '일반 업무',

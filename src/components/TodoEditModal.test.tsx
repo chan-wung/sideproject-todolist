@@ -70,13 +70,11 @@ describe('TodoEditModal', () => {
       expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ category: '기본' }));
     });
 
-    it('반복 주기를 새로 정하면 마감일 기준이라 시작일은 저장하지 않는다', () => {
+    it('반복 주기를 새로 정해도 기간은 그대로 저장한다 (같은 길이로 반복한다)', () => {
       const { onSave } = setup({ startDate: '2098-12-28' });
-      press('수정');
-      expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ startDate: '2098-12-28' }));
       write('반복 주기', 'weekly');
       press('수정');
-      expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ startDate: undefined, dueDate: '2099-01-01' }));
+      expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ startDate: '2098-12-28', dueDate: '2099-01-01', recurrence: 'weekly' }));
     });
 
     it('내용·프로젝트 칸의 Enter는 저장이고, Shift+Enter는 줄바꿈이라 저장하지 않는다', () => {

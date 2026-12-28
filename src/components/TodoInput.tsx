@@ -89,9 +89,7 @@ export default function TodoInput({ draft: initialDraft, onDraftChange, resetTok
       setText('');
       return;
     }
-    // 시작일은 기간을 받는 종류에서만 쓴다. 반복 일정의 회차는 마감일을 기준으로 만들어지므로 반복이면 쓰지 않는다.
-    const repeats = kindAllowsRecurrence(kind) && !!recurrence && recurrence !== 'none';
-    onAdd(text, priority, dueDate, category, kindAllowsRecurrence(kind) ? recurrence : 'none', kind, repeats ? '' : startDate);
+    onAdd(text, priority, dueDate, category, kindAllowsRecurrence(kind) ? recurrence : 'none', kind, startDate);
     resetForm();
   }
 
@@ -191,7 +189,7 @@ export default function TodoInput({ draft: initialDraft, onDraftChange, resetTok
                 </datalist>
               </div>
 
-              <div>
+              <div className="todo-input__item todo-input__item--recurrence">
                 <label className="todo-input__label" htmlFor="todo-input-recurrence">반복 주기</label>
                 <select
                   id="todo-input-recurrence"

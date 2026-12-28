@@ -427,6 +427,38 @@ test.describe('카드에서 여는 팝업', () => {
   })
 })
 
+test.describe('반복 일정', () => {
+  test('이번 주 기간에 매주를 걸면 바로 목록에 보이고, 다음 주 월요일에 같은 길이로 또 생긴다', async ({ page }) => {
+    const cards = page.locator('.todo-item')
+    await page.clock.setFixedTime(new Date('2026-11-02T10:00:00')) // 월요일
+    await page.goto('/todos')
+    await page.locator('.date-range-picker__input').click()
+    for (const day of ['2026년 11월 2일 월요일', '2026년 11월 6일 금요일']) await page.getByRole('button', { name: day }).click()
+    await page.getByLabel('반복 주기').selectOption('weekly')
+    await addTodo(page, 'E2E 매주 하는 업무')
+    await expect(cards).toHaveText([/기간: 2026\.11\.02 ~ 2026\.11\.06/])
+
+    await page.clock.setFixedTime(new Date('2026-11-09T09:00:00'))
+    await page.reload()
+    await expect(cards).toHaveText([/기간: 2026\.11\.09 ~ 2026\.11\.13/, /2026\.11\.02 ~ 2026\.11\.06/])
+  })
+
+  test('320px 화면에서도 반복 등록 안내가 화면 안에 들어오고, 버튼을 누르면 반복 일정 창이 열린다', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 })
+    await page.goto('/todos')
+    await page.getByRole('button', { name: '상세 옵션 열기' }).click()
+    await page.getByLabel('반복 주기').selectOption('weeklyFirstWorkday')
+    await addTodo(page, 'E2E 첫 근무일 업무')
+
+    const toast = page.locator('.toast')
+    const box = (await toast.boundingBox())!
+    expect(box.x).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(320)
+    await toast.getByRole('button', { name: '반복 일정 보기' }).click()
+    await expect(page.getByRole('dialog', { name: '반복 일정' })).toContainText('E2E 첫 근무일 업무')
+  })
+})
+
 test.describe('좁은 화면과 동작 줄이기', () => {
   test('지난주 보고 알림 점이 아래 탭 바의 주간보고 탭 안에 뜬다', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 800 })

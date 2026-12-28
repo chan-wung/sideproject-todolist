@@ -230,6 +230,25 @@ describe('buildCalendarItems — 반복 일정 예정', () => {
     expect(upcomingDates(dec)).toEqual(['2026-12-07', '2026-12-14', '2026-12-21', '2026-12-28']);
   });
 
+  it('기간이 있는 반복은 기간대로 넣고, 이미 시작한 회차는 빼고, 시작일만 걸친 다음 달 것도 넣는다', () => {
+    // 11/2(월)~11/6(금) 매주, 오늘은 11/4(수)
+    const items = build([], [series({ anchorDate: '2026-11-06', spanDays: 4 })]);
+    expect(spans(items)).toEqual(['2026-11-09~2026-11-13', '2026-11-16~2026-11-20', '2026-11-23~2026-11-27', '2026-11-30~2026-12-04']);
+  });
+
+  it('미리 만든 첫 회차를 지웠거나 옮겼으면 그 날짜에 예정을 남기지 않는다', () => {
+    const first = series({ anchorDate: '2026-11-16', lastMaterializedDate: '2026-11-16' });
+    expect(upcomingDates(build([], [first]))).toEqual(['2026-11-23', '2026-11-30']);
+    const moved = todo({ seriesId: 's1', dueDate: '2026-11-17' });
+    expect(upcomingDates(build([moved], [first]))).toEqual(['2026-11-23', '2026-11-30']);
+  });
+
+  it('매주 첫 근무일은 등록해 둔 하루 연차 다음 날로 예정한다', () => {
+    const firstWorkday = series({ frequency: 'weeklyFirstWorkday' });
+    const leave = todo({ kind: 'leave', text: '연차', dueDate: '2026-11-09' });
+    expect(upcomingDates(build([leave], [firstWorkday]))).toEqual(['2026-11-10', '2026-11-16', '2026-11-23', '2026-11-30']);
+  });
+
   it('매월 반복은 월말에 맞춰 예정한다', () => {
     const items = build([], [series({ frequency: 'monthly', anchorDate: '2026-10-31' })], { from: '2026-11-01', to: '2026-11-30' });
     expect(upcomingDates(items)).toEqual(['2026-11-30']);

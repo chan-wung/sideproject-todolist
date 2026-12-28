@@ -92,6 +92,11 @@
     }
   }
 
+  // 칸이 좁아져도 가장 긴 선택지(매주 첫 근무일)가 잘리지 않게 한다
+  &__item--recurrence {
+    min-width: max-content;
+  }
+
   &__main-row {
     display: flex;
     gap: rem(8);

@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import type { Todo, Subtask, FilterStatus, SortKey, DueScope, CompletionLogEntry, RecurrenceSeries, RecurrenceFrequency, TodoKind, TodoUpdates } from '../types/todo';
 import { usePersistentState, oneOf } from './usePersistentState';
 import { isToday, isOverdue, todayStr } from '../utils/date';
-import { migrateLegacyRecurrence, materializeDueOccurrences } from '../utils/recurrence';
+import { cursorAfter, migrateLegacyRecurrence, materializeDueOccurrences, scheduleFrom } from '../utils/recurrence';
 import { generateId } from '../utils/id';
 import { normalizeKind } from '../utils/kind';
 import { moveItem } from '../utils/list';
@@ -35,6 +35,7 @@ export function useTodos() {
   const {
     recurrenceSeries,
     setRecurrenceSeries,
+    registerSeries,
     addRecurrenceSeries,
     updateRecurrenceSeries,
     endRecurrenceSeries,
@@ -130,6 +131,7 @@ export function useTodos() {
     setCompletionLog(prev => prev.filter(e => !(e.id === entry.id && e.completedAt === entry.completedAt)));
   }
 
+  // 반복 주기를 골라 시리즈를 만들었으면 그 시리즈를 돌려준다 (다음 회차 안내에 쓴다).
   function addTodo(
     text: string,
     priority: Todo['priority'],
@@ -138,7 +140,7 @@ export function useTodos() {
     recurrence: Todo['recurrence'] = 'none',
     kind: TodoKind = 'task',
     startDate = ''
-  ) {
+  ): RecurrenceSeries | undefined {
     if (!text.trim()) return;
     const trimmed = text.trim();
     const cat = category.trim() || DEFAULT_CATEGORY;
@@ -148,15 +150,14 @@ export function useTodos() {
 
     // 반복 주기를 고르면 개별 할 일이 아니라 '반복 시리즈'를 만든다.
     if (!isLeave && recurrence && recurrence !== 'none') {
-      addRecurrenceSeries({
+      return addRecurrenceSeries({
         text: trimmed,
         category: cat,
         priority,
         frequency: recurrence,
-        anchorDate: dueDate || todayStr(),
+        ...scheduleFrom(recurrence, startDate, dueDate, todayStr()),
         kind,
       });
-      return;
     }
 
     const next: Todo = {
@@ -219,32 +220,36 @@ export function useTodos() {
   function promoteTodoToSeries(
     id: string,
     frequency: RecurrenceFrequency,
-    patch: Partial<Pick<Todo, 'text' | 'priority' | 'dueDate' | 'category' | 'memoIds' | 'kind'>>
-  ) {
+    patch: Partial<Pick<Todo, 'text' | 'priority' | 'startDate' | 'dueDate' | 'category' | 'memoIds' | 'kind'>>
+  ): RecurrenceSeries | undefined {
     const target = todos.find(t => t.id === id);
     if (!target || target.seriesId) return;
     const merged = { ...target, ...patch };
-    const anchorDate = (patch.dueDate ?? target.dueDate) || todayStr();
+    const today = todayStr();
     const memoIds = patch.memoIds ?? merged.memoIds;
+    const schedule = scheduleFrom(frequency, merged.startDate ?? '', merged.dueDate ?? '', today);
+    const firstDay = schedule.endDate && schedule.anchorDate; // 긴 기간 동안 되풀이하는 규칙이면 이 할 일은 첫날 하루짜리가 된다
     const series: RecurrenceSeries = {
       id: generateId(),
       text: merged.text.trim() || merged.text,
       category: merged.category || DEFAULT_CATEGORY,
       priority: merged.priority,
       frequency,
-      anchorDate,
+      ...schedule,
       subtasksTemplate: merged.subtasks && merged.subtasks.length > 0 ? merged.subtasks.map(s => s.text) : undefined,
       memoIds: memoIds && memoIds.length > 0 ? [...memoIds] : undefined,
       kind: normalizeKind(merged.kind),
       status: 'active',
-      lastMaterializedDate: anchorDate, // 이 할 일 자체가 첫 회차이므로 그 날짜까지는 채워진 것으로 본다
+      lastMaterializedDate: cursorAfter(frequency, firstDay || merged.dueDate || today), // 이 할 일 자체가 첫 회차이므로 그 날짜까지는 채워진 것으로 본다
       createdAt: new Date().toISOString(),
     };
-    setTodos(prev => prev.map(t => t.id === id ? { ...t, seriesId: series.id } : t));
-    setRecurrenceSeries(prev => [...prev, series]);
+    const dates = firstDay ? { startDate: undefined, dueDate: firstDay } : {};
+    setTodos(prev => prev.map(t => t.id === id ? { ...t, ...dates, seriesId: series.id } : t));
+    return registerSeries(series);
   }
 
-  function updateTodo(id: string, updates: TodoUpdates) {
+  // 반복 주기를 새로 지정했으면 만든 시리즈를 돌려준다 (다음 회차 안내에 쓴다).
+  function updateTodo(id: string, updates: TodoUpdates): RecurrenceSeries | undefined {
     const { recurrence, ...rest } = updates;
     // 연차·휴가는 시작일(기간)·반복·메모 연결을 갖지 않는다. 종류를 연차로 바꿀 때 숨은 값도 함께 지운다.
     const target = todosRef.current.find(t => t.id === id);
@@ -262,10 +267,8 @@ export function useTodos() {
         dueDate: 'dueDate' in rest ? rest.dueDate || undefined : t.dueDate,
       } : t)
     );
-    if (!isLeave && recurrence && recurrence !== 'none') {
-      promoteTodoToSeries(id, recurrence, rest);
-    }
     if (isLeave) completeLeaves();
+    else if (recurrence && recurrence !== 'none') return promoteTodoToSeries(id, recurrence, rest);
   }
 
   // 원본 바로 아래에 사본을 만든다. 템플릿처럼 다시 쓸 수 있도록 완료 상태는 초기화하고,

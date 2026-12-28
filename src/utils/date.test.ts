@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   isToday, isOverdue, isThisWeek, formatDate, formatDateRange,
-  addMonthsClamped, addDaysStr, nthOccurrence, occurrencesInRange, upcomingOccurrences,
+  addMonthsClamped, addDaysStr, nthOccurrence, occurrencesInRange,
   yearProgress, startOfWeek, endOfWeek, weekOfMonthLabel, formatReportDate, formatMonthDot, isInRange, toLocalDateStr, dateStr, diffDays, formatMonthDayWeekday, WEEKDAYS, normalizeRange,
 } from './date';
 
@@ -9,6 +9,7 @@ describe('formatDateRange', () => {
   it('기간이면 시작과 마감을, 하루짜리면 그날만 적는다', () => {
     expect(formatDateRange('2026-12-28', '2027-01-01')).toBe('2026.12.28 ~ 2027.01.01');
     expect(formatDateRange(undefined, '2027-01-01')).toBe('2027.01.01');
+    expect(formatDateRange('2027-01-01', '2027-01-01')).toBe('2027.01.01');
   });
 });
 
@@ -108,14 +109,6 @@ describe('date utils', () => {
       .toEqual(['2026-07-24', '2026-08-24']);
     expect(occurrencesInRange('2026-07-24', 'weekly', '2026-07-24', '2026-08-14'))
       .toEqual(['2026-07-24', '2026-07-31', '2026-08-07', '2026-08-14']);
-  });
-
-  it('upcomingOccurrences previews the next N dates from a given day', () => {
-    expect(upcomingOccurrences('2026-07-24', 'monthly', '2026-08-01', 3))
-      .toEqual(['2026-08-24', '2026-09-24', '2026-10-24']);
-    // endDate 이후로는 멈춤
-    expect(upcomingOccurrences('2026-07-24', 'monthly', '2026-08-01', 3, '2026-09-30'))
-      .toEqual(['2026-08-24', '2026-09-24']);
   });
 });
 

@@ -1,8 +1,9 @@
 import type { Todo, RecurrenceSeries, TodoKind, CompletionLogEntry } from '../types/todo';
 import { PRIORITY_ORDER } from '../constants/labels';
-import { occurrencesInRange, addDaysStr, dateStr, daysInMonth, formatMonthDot, toLocalDateStr } from './date';
+import { addDaysStr, dateStr, daysInMonth, formatMonthDot, laterOf, toLocalDateStr } from './date';
 import { normalizeKind } from './kind';
 import { leaveTimeRange } from './leave';
+import { dayOffDates, occurrenceStart, pendingFrom, seriesDates, spanOf } from './recurrence';
 
 export interface CalendarItem {
   /** 항목을 구분하는 키 (할 일은 id, 예정 회차는 시리즈 id + 날짜, 완료 이력은 id + 완료 시각) */
@@ -50,7 +51,7 @@ function periodOf(startDate: string | undefined, dueDate: string | undefined, fa
 // from~to 범위(한 달)에 걸치는 항목을 모두 모은다.
 // - 할 일: 시작일~마감일(없으면 마감일 하루, 둘 다 없으면 등록한 날)에 넣는다. 완료한 것도 포함한다.
 // - 완료 이력: '완료 정리'로 목록에서 빠진 항목도 원래 기간에 넣는다 (기간이 남아 있지 않으면 완료한 날).
-// - 진행 중인 반복 일정의 앞날 회차(today 이후, 아직 할 일로 만들어지지 않은 것)는 '예정'으로 넣는다.
+// - 진행 중인 반복 일정의 앞날 회차(아직 할 일로 만들어지지 않은 것)는 '예정'으로 넣는다. 기간이 있으면 기간대로 넣는다.
 export function buildCalendarItems(input: {
   todos: Todo[];
   series: RecurrenceSeries[];
@@ -101,15 +102,15 @@ export function buildCalendarItems(input: {
 
   // 이미 같은 시리즈·날짜의 할 일이 있으면 예정으로 또 보여 주지 않는다
   const existing = new Set(todos.filter(t => t.seriesId && t.dueDate).map(t => `${t.seriesId}|${t.dueDate}`));
-  const futureFrom = addDaysStr(today, 1) > from ? addDaysStr(today, 1) : from;
+  const daysOff = dayOffDates(todos);
 
   for (const s of series) {
-    if (s.status !== 'active' || futureFrom > to) continue;
-    const last = s.endDate && s.endDate < to ? s.endDate : to;
-    for (const date of occurrencesInRange(s.anchorDate, s.frequency, futureFrom, last)) {
-      if (existing.has(`${s.id}|${date}`)) continue;
+    if (s.status !== 'active') continue;
+    const lastDue = addDaysStr(to, spanOf(s)); // 시작일이 범위 안에 드는 회차까지
+    for (const dueDate of seriesDates(s, laterOf(pendingFrom(s, today), from), lastDue, daysOff)) {
+      if (existing.has(`${s.id}|${dueDate}`)) continue;
       items.push({
-        key: `${s.id}|${date}`,
+        key: `${s.id}|${dueDate}`,
         text: s.text,
         kind: normalizeKind(s.kind),
         category: s.category,
@@ -117,8 +118,8 @@ export function buildCalendarItems(input: {
         completed: false,
         upcoming: true,
         logged: false,
-        start: date,
-        end: date,
+        start: occurrenceStart(s, dueDate),
+        end: dueDate,
       });
     }
   }

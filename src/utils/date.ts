@@ -83,9 +83,14 @@ export function isInRange(date: string | undefined, from: string, to: string): b
   return !!date && date >= from && date <= to;
 }
 
-// '2026.12.28 ~ 2027.01.01'. 시작일이 없으면 하루만 적는다
+// '2026.12.28 ~ 2027.01.01'. 시작일이 없거나 마감일과 같으면 하루만 적는다
 export function formatDateRange(startDate: string | undefined, dueDate: string): string {
-  return startDate ? `${formatDate(startDate)} ~ ${formatDate(dueDate)}` : formatDate(dueDate);
+  return startDate && startDate !== dueDate ? `${formatDate(startDate)} ~ ${formatDate(dueDate)}` : formatDate(dueDate);
+}
+
+// 두 날짜 중 늦은 날 ('YYYY-MM-DD'는 글자 순서가 곧 날짜 순서다)
+export function laterOf(a: string, b: string): string {
+  return a > b ? a : b;
 }
 
 export function formatTime(dateStr: string): string {
@@ -203,28 +208,6 @@ export function occurrencesInRange(
     if (d > toDate) break;
     if (d >= fromDate && d >= anchorDate) result.push(d);
     n++;
-  }
-  return result;
-}
-
-// 미리보기용: fromDate 이후로 다가오는 회차 count개.
-export function upcomingOccurrences(
-  anchorDate: string,
-  frequency: 'daily' | 'weekly' | 'monthly',
-  fromDate: string,
-  count: number,
-  endDate?: string
-): string[] {
-  const result: string[] = [];
-  let n = estimateStartIndex(anchorDate, frequency, fromDate);
-  let guard = 0;
-  while (result.length < count && guard < 5000) {
-    guard++;
-    const d = nthOccurrence(anchorDate, frequency, n);
-    n++;
-    if (d < fromDate || d < anchorDate) continue;
-    if (endDate && d > endDate) break;
-    result.push(d);
   }
   return result;
 }

@@ -35,10 +35,11 @@ import SettingsModal from './components/SettingsModal';
 import CompletionLogModal from './components/CompletionLogModal';
 import RecurrenceSeriesModal from './components/RecurrenceSeriesModal';
 import TodoEditModal from './components/TodoEditModal';
-import type { Todo, CompletionLogEntry } from './types/todo';
+import type { Todo, CompletionLogEntry, RecurrenceSeries } from './types/todo';
 import { normalizeKind } from './utils/kind';
 import { hasUnreportedWeek, shiftWeek } from './utils/weeklyReport';
 import { startOfWeek, todayStr } from './utils/date';
+import { registeredMessage } from './utils/recurrence';
 import { downloadCorruptBackups } from './utils/backup';
 import { summarizeBackup } from './utils/backupData';
 import { useBackupFlow } from './hooks/useBackupFlow';
@@ -286,6 +287,17 @@ export default function App() {
 
   const [isRecurrenceOpen, setIsRecurrenceOpen] = useState(false);
 
+  // 할 일에 반복을 걸었을 때(series가 있으면) 다음 회차가 언제 생기는지 알리고, 규칙을 보고 고치는 곳을 연다
+  function notifyRegistered(series: RecurrenceSeries | undefined) {
+    if (!series) return;
+    showToast({
+      message: registeredMessage(series, allTodos, todayStr()),
+      actionLabel: '반복 일정 보기',
+      onAction: () => setIsRecurrenceOpen(true),
+      duration: 5000,
+    });
+  }
+
   // 다크모드 버튼은 툴바에 두고, 프로필 메뉴(넓은 화면은 사이드바 아래, 좁은 화면은 툴바 오른쪽)가 같이 쓰는 값·동작은 아래에 모은다
   const { theme, toggleTheme } = useTheme();
   const [profileName, setProfileName] = usePersistentState<string>('todolist-pref-profile-name', '');
@@ -382,7 +394,7 @@ export default function App() {
             draft: todoDraft,
             onDraftChange: setTodoDraft,
             resetToken: draftResetToken,
-            onAdd: addTodo,
+            onAdd: (...args) => notifyRegistered(addTodo(...args)),
             categories: categoryOptions,
             leaveTitlesOn: date => allTodos.filter(t => normalizeKind(t.kind) === 'leave' && t.dueDate === date).map(t => t.text),
           }}
@@ -474,7 +486,7 @@ export default function App() {
           todo={editingTodo}
           categories={categoryOptions}
           memos={memos}
-          onSave={updates => { updateTodo(editingTodo.id, updates); setEditingTodoId(null); }}
+          onSave={updates => { notifyRegistered(updateTodo(editingTodo.id, updates)); setEditingTodoId(null); }}
           onClose={() => setEditingTodoId(null)}
         />
       )}

@@ -75,6 +75,18 @@ describe('TodoInput 종류 선택', () => {
     expect(start2).toBe('');
   });
 
+  it('기간과 반복 주기를 함께 고르면 시작일도 넘긴다', () => {
+    const utils = renderInput();
+    fireEvent.click(utils.getByRole('button', { name: '기간' }));
+    const popup = within(utils.container.querySelector('.date-range-picker__dropdown') as HTMLElement);
+    for (const day of ['10', '14']) fireEvent.click(popup.getByRole('button', { name: new RegExp(`월 ${day}일`) }));
+    fireEvent.change(utils.getByLabelText('반복 주기'), { target: { value: 'weekly' } });
+    typeAndSubmit(utils, '매주 하는 업무');
+    const [, , due, , recurrence, , start] = utils.onAdd.mock.calls[0];
+    expect(recurrence).toBe('weekly');
+    expect([start.slice(-3), due.slice(-3)]).toEqual(['-10', '-14']);
+  });
+
   it('정기 업무를 고르면 그 종류로 추가한다', () => {
     const utils = renderInput();
     fireEvent.change(utils.getByLabelText('종류'), { target: { value: 'routine' } });

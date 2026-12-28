@@ -7,7 +7,7 @@ import ConfirmModal from './ConfirmModal';
 import TodoItemMenu from './TodoItemMenu';
 import TodoItemSubtasks from './TodoItemSubtasks';
 import { ChevronIcon, DeleteIcon, DragHandleIcon, EditIcon, PaperclipIcon, PinIcon, RepeatIcon } from './icons';
-import { isOverdue, formatDate } from '../utils/date';
+import { isOverdue, formatDate, formatDateRange } from '../utils/date';
 import { normalizeKind } from '../utils/kind';
 import { leaveTypeOf } from '../utils/leave';
 import { cx } from '../utils/classNames';
@@ -188,7 +188,7 @@ function TodoItem({ todo, manualSort, onMoveUp, onMoveDown, selectionMode, isSel
             <>
               <span className="todo-item__dates-sep" aria-hidden="true">/</span>
               <span className={`todo-item__dates-text${overdue ? ' todo-item__dates-text--overdue' : ''}`}>
-                {todo.startDate ? '기간: ' : '마감일: '}{overdue ? '⚠ ' : ''}{todo.startDate ? `${formatDate(todo.startDate)} ~ ${formatDate(todo.dueDate)}` : formatDate(todo.dueDate)}
+                {todo.startDate ? '기간: ' : '마감일: '}{overdue ? '⚠ ' : ''}{formatDateRange(todo.startDate, todo.dueDate)}
               </span>
             </>
           )}

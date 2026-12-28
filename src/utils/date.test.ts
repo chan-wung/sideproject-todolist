@@ -1,9 +1,16 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
-  isToday, isOverdue, isThisWeek, formatDate,
+  isToday, isOverdue, isThisWeek, formatDate, formatDateRange,
   addMonthsClamped, addDaysStr, nthOccurrence, occurrencesInRange, upcomingOccurrences,
   yearProgress, startOfWeek, endOfWeek, weekOfMonthLabel, formatReportDate, formatMonthDot, isInRange, toLocalDateStr, dateStr, diffDays, formatMonthDayWeekday, WEEKDAYS, normalizeRange,
 } from './date';
+
+describe('formatDateRange', () => {
+  it('기간이면 시작과 마감을, 하루짜리면 그날만 적는다', () => {
+    expect(formatDateRange('2026-12-28', '2027-01-01')).toBe('2026.12.28 ~ 2027.01.01');
+    expect(formatDateRange(undefined, '2027-01-01')).toBe('2027.01.01');
+  });
+});
 
 describe('yearProgress', () => {
   it('평년 1/1은 364일 남음', () => {

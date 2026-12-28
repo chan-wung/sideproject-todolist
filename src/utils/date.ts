@@ -83,6 +83,11 @@ export function isInRange(date: string | undefined, from: string, to: string): b
   return !!date && date >= from && date <= to;
 }
 
+// '2026.12.28 ~ 2027.01.01'. 시작일이 없으면 하루만 적는다
+export function formatDateRange(startDate: string | undefined, dueDate: string): string {
+  return startDate ? `${formatDate(startDate)} ~ ${formatDate(dueDate)}` : formatDate(dueDate);
+}
+
 export function formatTime(dateStr: string): string {
   const d = parseLocalDate(dateStr);
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;

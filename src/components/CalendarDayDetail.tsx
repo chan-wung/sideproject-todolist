@@ -1,6 +1,7 @@
 import { DEFAULT_CATEGORY } from '../constants/labels';
 import { formatPeriod, type CalendarItem } from '../utils/calendar';
 import { formatMonthDayWeekday } from '../utils/date';
+import { holidayName } from '../utils/holidays';
 import Badge, { KindBadge } from './Badge';
 import EmptyState from './EmptyState';
 import ViewLink from './ViewLink';
@@ -13,11 +14,15 @@ interface Props {
 
 // 고른 날의 일정 목록 (월·주·일 보기가 같이 쓴다)
 export default function CalendarDayDetail({ selected, items }: Props) {
+  const holiday = selected && holidayName(selected);
   return (
     <section className="calendar__detail" aria-live="polite">
       {selected ? (
         <>
-          <h3 className="calendar__detail-tit">{formatMonthDayWeekday(selected)}</h3>
+          <h3 className="calendar__detail-tit">
+            {formatMonthDayWeekday(selected)}
+            {holiday && <span className="calendar__detail-holiday"> {holiday}</span>}
+          </h3>
           {items.length === 0 ? (
             <EmptyState inline>이 날은 등록된 일정이 없습니다.</EmptyState>
           ) : (

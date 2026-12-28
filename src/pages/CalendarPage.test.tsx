@@ -252,6 +252,63 @@ describe('CalendarPage — 완료한 항목 숨기기', () => {
   });
 });
 
+describe('CalendarPage — 공휴일', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-25T10:00:00')); // 성탄절(금)
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
+
+  const NO_DATA = /^공휴일은 \d{4}~\d{4}년만 표시합니다\.$/;
+
+  it('월 보기: 날짜 옆에 이름이 보이고 버튼 이름으로도 읽히며, 일정 개수에는 세지 않는다', () => {
+    const { day } = setup([todo({ text: '송년 정리', dueDate: '2026-12-25' })]);
+    expect(day(25).querySelector('.calendar__holiday')?.textContent).toBe('성탄절');
+    expect(day(25).className).toContain('calendar__day--holiday');
+    expect(day(25).getAttribute('aria-label')).toBe('12월 25일, 성탄절, 일정 1개');
+    expect(day(24).querySelector('.calendar__holiday')).toBeNull();
+    expect(day(24).className).not.toContain('calendar__day--holiday');
+    expect(day(24).getAttribute('aria-label')).toBe('12월 24일');
+  });
+
+  it('주·일 보기: 머리글의 날짜 아래에 이름이 보인다', () => {
+    const { container, getByRole } = setup();
+    const heads = () => Array.from(container.querySelectorAll('.calendar__time-head'));
+    fireEvent.click(getByRole('button', { name: '주' }));
+    expect(heads().map(h => h.querySelector('.calendar__holiday')?.textContent)).toEqual([
+      undefined, undefined, undefined, undefined, undefined, '성탄절', undefined,
+    ]);
+    expect(heads()[5].getAttribute('aria-label')).toBe('12월 25일 금요일, 성탄절');
+    expect(heads()[5].querySelector('.calendar__time-num')?.className).toContain('calendar__time-num--holiday');
+
+    fireEvent.click(getByRole('button', { name: '일' }));
+    expect(heads().map(h => h.querySelector('.calendar__holiday')?.textContent)).toEqual(['성탄절']);
+  });
+
+  it('공휴일을 고르면 아래 목록 제목에 이름이 함께 나온다', () => {
+    const { day, detail } = setup();
+    const title = () => detail().querySelector('.calendar__detail-tit')?.textContent;
+    expect(title()).toBe('12월 25일 (금) 성탄절');
+    fireEvent.click(day(24));
+    expect(title()).toBe('12월 24일 (목)');
+  });
+
+  it('공휴일 자료가 없는 해를 보면 어느 해까지 있는지 알려 준다', () => {
+    const { queryByText } = setup();
+    expect(queryByText(NO_DATA)).toBeNull();
+    cleanup();
+    vi.setSystemTime(new Date('2099-01-10T10:00:00'));
+    const { getByText, day } = setup();
+    expect(getByText(NO_DATA)).toBeTruthy();
+    expect(day(1).getAttribute('aria-label')).toBe('1월 1일');
+  });
+});
+
 describe('CalendarPage — 보기 전용', () => {
   beforeEach(() => {
     localStorage.clear();

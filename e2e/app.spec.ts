@@ -223,6 +223,31 @@ test.describe('캘린더', () => {
     for (const bar of bars) expect(bar!.y + bar!.height).toBeLessThanOrEqual(moreBox.y)
     expect(moreBox.y + moreBox.height).toBeLessThanOrEqual(cell.y + cell.height)
   })
+
+  test('공휴일 이름은 날짜 칸 안에 들어가 띠·개수와 겹치지 않고, 토요일 공휴일도 빨간색이다', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-08-17T10:00:00')) // 광복절 대체공휴일(월). 광복절(15일)은 토요일이다
+    await page.goto('/todos')
+    await addTodo(page, 'E2E 일정') // 날짜가 없으면 등록한 날(오늘)에 보인다
+    await page.getByRole('link', { name: '캘린더' }).first().click()
+
+    const cell = page.getByRole('button', { name: '8월 17일, 광복절 대체공휴일, 일정 1개' })
+    for (const width of [1280, 768, 390, 320]) {
+      await page.setViewportSize({ width, height: 800 })
+      // 이름 아래에는 768px부터 띠가, 그보다 좁으면 일정 개수가 놓인다
+      const below = width >= 768 ? page.locator('.calendar__bar') : cell.locator('.calendar__count')
+      const [cellBox, nameBox, belowBox] = await Promise.all(
+        [cell, cell.locator('.calendar__holiday'), below].map(async part => (await part.boundingBox())!),
+      )
+      expect(nameBox.x + nameBox.width, `${width}px`).toBeLessThanOrEqual(cellBox.x + cellBox.width)
+      expect(nameBox.y + nameBox.height, `${width}px`).toBeLessThanOrEqual(belowBox.y)
+      await expectNoHorizontalOverflow(page, width)
+    }
+
+    const numberColor = (day: RegExp) => page.getByRole('button', { name: day }).locator('.calendar__num').evaluate(el => getComputedStyle(el).color)
+    const sunday = await numberColor(/^8월 16일/)
+    expect(await numberColor(/^8월 15일/)).toBe(sunday)
+    expect(await numberColor(/^8월 22일/)).not.toBe(sunday) // 공휴일이 아닌 토요일
+  })
 })
 
 test.describe('날짜 선택기', () => {

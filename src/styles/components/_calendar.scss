@@ -33,6 +33,12 @@
     gap: rem(8) rem(12);
   }
 
+  // 공휴일 자료가 없는 해를 볼 때의 안내
+  &__desc {
+    color: var(--txt-color-base);
+    @include font(12);
+  }
+
   // ── 월·주·일 보기 전환 ──
   &__views {
     .segmented__btn {
@@ -119,7 +125,23 @@
     }
   }
 
+  // 날짜 숫자와 공휴일 이름. 좁은 화면에서는 이름이 숫자 아래로 내려간다
+  &__date {
+    margin-right: rem(-3); // 세 글자 이름(광복절)이 360px 폭에서도 한 줄에 들어가게 칸의 오른쪽 여백을 조금 쓴다
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    @include tablet_pc {
+      margin-right: 0;
+      flex-direction: row;
+      align-items: center;
+      gap: rem(4);
+    }
+  }
+
   &__num {
+    flex-shrink: 0;
     color: var(--txt-color-tit);
     @include font(13, "Medium");
 
@@ -131,6 +153,11 @@
       color: var(--color-saturday);
     }
 
+    // 토요일과 겹친 공휴일도 빨강이 되게 토요일보다 뒤에 둔다
+    .calendar__day--holiday & {
+      color: var(--color-sunday);
+    }
+
     .calendar__day--today & {
       @include size(22);
       @include flex-center;
@@ -138,6 +165,26 @@
       background: var(--color-main-fill);
       border-radius: 50%;
       @include font(12, "Bold");
+    }
+  }
+
+  // 공휴일 이름(월 보기의 날짜 칸, 주·일 보기의 머리글). 작은 글자라 날짜 숫자보다 진한 빨강을 쓴다.
+  // 칸이 좁으면 두 줄까지, 넓으면 한 줄로 보이고 넘치는 글자는 줄인다. 그날을 누르면 아래 목록 제목에 이름이 다 나온다
+  &__holiday {
+    max-width: 100%;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    color: var(--color-danger-text);
+    @include font(11, "Medium");
+    word-break: keep-all; // '추석 연휴'는 띄어쓰기에서 나누고
+    overflow-wrap: anywhere; // '부처님오신날'처럼 한 낱말이 넘칠 때만 중간에서 나눈다
+
+    @include tablet_pc {
+      display: block;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
   }
 
@@ -236,6 +283,10 @@
     margin-bottom: rem(10);
     color: var(--txt-color-tit);
     @include font(15, "Bold");
+  }
+
+  &__detail-holiday {
+    color: var(--color-danger-text);
   }
 
   &__list {

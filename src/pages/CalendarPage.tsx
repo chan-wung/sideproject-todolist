@@ -4,6 +4,7 @@ import { CALENDAR_VIEW_LABEL, CALENDAR_VIEW_OPTIONS, type CalendarView } from '.
 import { useToday } from '../hooks/useToday';
 import { buildCalendarItems, itemsOnDate, layoutMonth, monthRange, sundayWeekDates } from '../utils/calendar';
 import { addDaysStr, addMonthsClamped, formatMonthDayWeekday, formatMonthDot } from '../utils/date';
+import { hasHolidayData, HOLIDAY_YEARS } from '../utils/holidays';
 import { usePersistentState, oneOf } from '../hooks/usePersistentState';
 import PeriodNav from '../components/PeriodNav';
 import PageHead from '../components/PageHead';
@@ -110,6 +111,8 @@ export default function CalendarPage({ todos, series, completionLog }: Props) {
               <span className="form-chk__text">완료한 항목 숨기기</span>
             </label>
           </div>
+
+          {!hasHolidayData(from, to) && <p className="calendar__desc">공휴일은 {HOLIDAY_YEARS}년만 표시합니다.</p>}
 
           {view === 'month' ? (
             <CalendarMonthView layout={layout} month={month} today={today} selected={selected} onSelect={pick} />

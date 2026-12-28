@@ -3,6 +3,7 @@ import { WEEKDAYS } from '../utils/date';
 import type { MonthLayout } from '../utils/calendar';
 import { itemClass, weekendMod } from '../utils/calendarClass';
 import { cx } from '../utils/classNames';
+import { holidayName } from '../utils/holidays';
 import Badge from './Badge';
 
 interface Props {
@@ -32,6 +33,7 @@ export default function CalendarMonthView({ layout, month, today, selected, onSe
               if (!date) return <div key={`blank-${col}`} className="calendar__blank" />;
               const day = Number(date.slice(8, 10));
               const count = layout.total[date] ?? 0;
+              const holiday = holidayName(date);
               return (
                 <button
                   key={date}
@@ -41,13 +43,17 @@ export default function CalendarMonthView({ layout, month, today, selected, onSe
                     date === today ? 'calendar__day--today' : '',
                     date === selected ? 'calendar__day--selected' : '',
                     weekendMod('calendar__day', col),
+                    holiday ? 'calendar__day--holiday' : '',
                   )}
                   onClick={() => onSelect(date)}
                   aria-pressed={date === selected}
                   aria-current={date === today ? 'date' : undefined}
-                  aria-label={`${month + 1}월 ${day}일${count > 0 ? `, 일정 ${count}개` : ''}`}
+                  aria-label={`${month + 1}월 ${day}일${holiday ? `, ${holiday}` : ''}${count > 0 ? `, 일정 ${count}개` : ''}`}
                 >
-                  <span className="calendar__num">{day}</span>
+                  <span className="calendar__date">
+                    <span className="calendar__num">{day}</span>
+                    {holiday && <span className="calendar__holiday" title={holiday}>{holiday}</span>}
+                  </span>
                   {count > 0 && <Badge tone="main" className="calendar__count">{count}</Badge>}
                 </button>
               );

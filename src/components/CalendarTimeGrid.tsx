@@ -3,6 +3,7 @@ import { WEEKDAYS } from '../utils/date';
 import { layoutTimed, layoutWeek, timedRange, type CalendarItem } from '../utils/calendar';
 import { itemClass, weekendMod } from '../utils/calendarClass';
 import { cx } from '../utils/classNames';
+import { holidayName } from '../utils/holidays';
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
 const FIRST_VISIBLE_HOUR = 8; // 처음 열 때 맨 위에 보이는 시각
@@ -60,6 +61,7 @@ export default function CalendarTimeGrid({ dates, items, today, selected, onSele
               const dow = new Date(`${date}T00:00:00`).getDay();
               const count = (allDay.total[date] ?? 0) + columns[i].length;
               const day = Number(date.slice(8, 10));
+              const holiday = holidayName(date);
               return (
                 <button
                   key={date}
@@ -72,10 +74,11 @@ export default function CalendarTimeGrid({ dates, items, today, selected, onSele
                   onClick={() => onSelect(date)}
                   aria-pressed={date === selected}
                   aria-current={date === today ? 'date' : undefined}
-                  aria-label={`${Number(date.slice(5, 7))}월 ${day}일 ${WEEKDAYS[dow]}요일${count > 0 ? `, 일정 ${count}개` : ''}`}
+                  aria-label={`${Number(date.slice(5, 7))}월 ${day}일 ${WEEKDAYS[dow]}요일${holiday ? `, ${holiday}` : ''}${count > 0 ? `, 일정 ${count}개` : ''}`}
                 >
                   <span className={cx('calendar__head', weekendMod('calendar__head', dow))}>{WEEKDAYS[dow]}</span>
-                  <span className={cx('calendar__time-num', weekendMod('calendar__time-num', dow))}>{day}</span>
+                  <span className={cx('calendar__time-num', weekendMod('calendar__time-num', dow), holiday ? 'calendar__time-num--holiday' : '')}>{day}</span>
+                  {holiday && <span className="calendar__holiday" title={holiday}>{holiday}</span>}
                 </button>
               );
             })}

@@ -55,7 +55,7 @@ The colors above are tuned for fills and borders and are too light for small tex
 | Variable | Light | Dark | Use |
 |---|---|---|---|
 | `--color-main-text` | `#0057E0` | `#7DB4FF` | Project badge, count badge |
-| `--color-danger-text` | `#C92A2A` | `#FF7B7B` | High priority badge, field errors |
+| `--color-danger-text` | `#C92A2A` | `#FF7B7B` | High priority badge, field errors, holiday names |
 | `--color-warning-text` | `#8A5B00` | `#FFC94D` | Medium priority badge |
 | `--color-success-text` | `#0B7A3F` | `#4CD08A` | Low priority badge |
 | `--color-neutral-text` | `#4E5968` | `#C4C9D0` | Task kind badge, empty-state text |

@@ -19,6 +19,8 @@
 }
 
 .toast {
+  width: max-content;
+  max-width: calc(100vw - #{rem(32)}); // 좁은 화면에서 긴 안내와 버튼이 화면 밖으로 나가지 않게 줄을 바꾼다
   padding: rem(12) rem(18);
   display: flex;
   align-items: center;
@@ -28,7 +30,7 @@
   border-left: 4px solid var(--toast-color);
   border-radius: 10px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-  white-space: nowrap;
+  word-break: keep-all;
 
   position: fixed;
   bottom: rem(24);
@@ -79,6 +81,7 @@
     @include font(14, "Bold");
     text-decoration: underline;
     text-underline-offset: 2px;
+    white-space: nowrap;
     cursor: pointer;
     @include transition(opacity);
 

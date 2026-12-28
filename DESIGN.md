@@ -200,6 +200,7 @@ Always use `@include font(size, weight)` — never `font-size` or `font-weight` 
 ### Toasts
 - Background: `#191F28` (dark charcoal for info) or white with red border for error
 - Error toast: white bg, `lighten($red, 25%)` border, red left accent 4px
+- Width: fits its text but stays 16px inside both screen edges. Long messages wrap (`keep-all`); the action label never wraps
 
 ## 5. Layout Principles
 
